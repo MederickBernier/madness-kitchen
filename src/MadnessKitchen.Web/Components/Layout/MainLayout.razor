@@ -1,0 +1,29 @@
+﻿@inherits LayoutComponentBase
+
+@using System.Globalization
+@inject NavigationManager Navigation
+@using Microsoft.AspNetCore.Components.Sections
+<a class="skip-link" href="@(Navigation.Uri.Split('#')[0] + "#main")">@(French ? "Aller au contenu" : "Skip to content")</a>
+<header class="site-header no-print">
+    <a class="brand" href="/@Locale/recipes">Madness<span>Kitchen<span class="brand-dot">.</span></span></a>
+    <nav aria-label="@(French ? "Navigation principale" : "Main navigation")">
+        <a href="/@Locale/recipes">@(French ? "Recettes" : "Recipes")</a>
+        <a href="/@Locale/about">@(French ? "À propos" : "About")</a>
+        <SectionContent SectionName="recipe-languages"><a href="/en/recipes" lang="en" aria-label="Browse recipes in English">EN</a><span aria-hidden="true">/</span><a href="/fr-CA/recipes" lang="fr-CA" aria-label="Consulter les recettes en français canadien">FR</a></SectionContent>
+        <SectionOutlet SectionName="recipe-languages" />
+        <AuthorizeView Policy="Administrator"><Authorized><a href="/admin">Workspace</a><form method="post" action="/Account/Logout" data-enhance="false"><AntiforgeryToken /><button class="text-button" type="submit">Sign out</button></form></Authorized><NotAuthorized><a class="admin-link" href="/Account/Login">@(French ? "Administration" : "Admin")</a></NotAuthorized></AuthorizeView>
+    </nav>
+</header>
+<main id="main" class="site-main">@Body</main>
+<footer class="site-footer no-print"><span class="brand-small">Madness Kitchen.</span><p>@(French ? "La curiosité à table." : "Bring your curiosity to the table.")</p><span>EN · FR-CA</span></footer>
+<div id="components-reconnect-modal" class="components-reconnect-hide no-print" role="alert"><div class="panel"><h2>Connection interrupted</h2><p>Editor changes are held in this tab while reconnection is attempted. A save is durable only after confirmation.</p><p>If reconnection fails, copy any unsaved text before reloading.</p><button type="button" onclick="location.reload()">Reload saved state</button></div></div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+@code {
+    private bool French => CultureInfo.CurrentUICulture.Name == "fr-CA";
+    private string Locale => French ? "fr-CA" : "en";
+}

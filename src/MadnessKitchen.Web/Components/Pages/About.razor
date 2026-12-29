@@ -1,0 +1,6 @@
+@page "/{Locale}/about"
+<PageTitle>@(French ? "À propos" : "About") · Madness Kitchen</PageTitle>
+<p class="eyebrow">MADNESS KITCHEN</p><h1>@(French ? "La curiosité à table." : "Bring your curiosity to the table.")</h1>
+<p class="lede">@(French ? "Un carnet de recettes d’ici et d’ailleurs, conçu pour la cuisine maison." : "A growing recipe book from near and far, made for home cooking.")</p>
+<p>@(French ? "Les adaptations sont expliquées dans chaque recette. Une publication ne prouve pas qu’une recette a été testée en cuisine. Les exemples de développement sont clairement identifiés." : "Adaptations are explained on each recipe. Publication does not establish cooking-test evidence. Development illustrations are clearly labelled.")</p>
+@code { [Parameter] public string Locale { get; set; } = "en"; private bool French => Locale == "fr-CA"; }

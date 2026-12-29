@@ -1,0 +1,33 @@
+@page "/admin"
+@attribute [Authorize(Policy = "Administrator")]
+@rendermode InteractiveServer
+@inject RecipeOperations Operations
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+<PageTitle>Recipe workspace · Madness Kitchen</PageTitle>
+<p class="eyebrow">THE EDITOR'S KITCHEN</p><h1>Your recipe workspace.</h1>
+<p class="lede">A place to write, refine, and share.</p>
+<button class="primary" disabled="@(Busy || !RendererInfo.IsInteractive)" @onclick="Create">Create recipe draft +</button>
+@if (Error != null) { <p role="alert" class="error">@Error</p> }
+<div class="admin-list">
+    @foreach (var recipe in Recipes)
+    { <article class="panel"><span class="badge">@(recipe.Published ? "Published" : "Unpublished")</span> @if (recipe.HasDraft) { <span class="badge draft">Draft</span> }<h2>@recipe.Title</h2><a href="/admin/recipes/@recipe.Id">@(recipe.HasDraft ? "Continue editing" : "Create a revision draft") →</a></article> }
+</div>
+<p class="muted">Showing the latest 100 recipes.</p>
+@code {
+    private List<AdminRecipe> Recipes = [];
+    private bool Busy;
+    private string? Error;
+    protected override async Task OnInitializedAsync()
+    {
+        try { Recipes = await Operations.ListAdmin((await Authentication.GetAuthenticationStateAsync()).User); }
+        catch (UnauthorizedAccessException ex) { Error = ex.Message; }
+    }
+    private async Task Create()
+    {
+        Busy = true;
+        try { var id = await Operations.Create((await Authentication.GetAuthenticationStateAsync()).User); Navigation.NavigateTo($"/admin/recipes/{id}"); }
+        catch (Exception ex) when (ex is RecipeProblem or UnauthorizedAccessException) { Error = ex.Message; }
+        finally { Busy = false; }
+    }
+}

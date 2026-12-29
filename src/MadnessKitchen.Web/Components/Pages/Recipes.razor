@@ -1,0 +1,36 @@
+@page "/"
+@page "/{Locale}/recipes"
+@inject RecipeOperations Operations
+<PageTitle>@T("Recipes", "Recettes") · Madness Kitchen</PageTitle>
+<section class="index-heading">
+    <p class="eyebrow">@T("A WORLD OF GOOD THINGS", "UN MONDE DE SAVEURS")</p>
+    <h1>@T("A little curiosity.\nSomething delicious.", "Un peu de curiosité.\nDe belles découvertes.")</h1>
+    <p class="lede">@T("Recipes from near and far, made for your home kitchen.", "Des recettes d’ici et d’ailleurs, pour votre cuisine.")</p>
+</section>
+<form method="get" class="search no-print" action="/@Locale/recipes">
+    <label for="recipe-search">@T("Find your next recipe", "Trouvez votre prochaine recette")</label>
+    <div><input id="recipe-search" name="q" value="@Query" placeholder="@T("Search a dish or ingredient…", "Chercher un plat ou un ingrédient…")" maxlength="100" /><button class="primary" type="submit">@T("Search", "Chercher")</button></div>
+</form>
+<div class="section-heading"><h2>@T("From the recipe book", "Dans le livre de recettes")</h2><span class="muted">@Cards.Count @T("recipes", "recettes")</span></div>
+@if (Cards.Count == 0)
+{ <div class="panel"><h3>@T("Nothing on this shelf yet.", "Cette étagère est encore vide.")</h3><p>@T("Try another search or browse all recipes.", "Essayez une autre recherche ou consultez toutes les recettes.")</p><a href="/@Locale/recipes">@T("Clear search", "Effacer la recherche")</a></div> }
+<div class="recipe-grid">
+    @foreach (var card in Cards)
+    {
+        <article class="recipe-card">
+            <div class="card-mark" aria-hidden="true">MK<span>RECIPE BOOK</span></div>
+            <div class="card-content"><p class="eyebrow">@card.Cuisine · @card.Method</p><h3><a href="/@Locale/recipes/@card.Slug">@card.Title</a></h3><p>@card.Description</p><div class="card-footer"><span>@card.TotalMinutes min</span><a href="/@Locale/recipes/@card.Slug">@T("Read recipe", "Voir la recette") ↗</a></div></div>
+        </article>
+    }
+</div>
+@code {
+    [Parameter] public string Locale { get; set; } = "en";
+    [SupplyParameterFromQuery(Name = "q")] public string? Query { get; set; }
+    private List<RecipeCard> Cards = [];
+    private string T(string en, string fr) => Locale == "fr-CA" ? fr : en;
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!RecipeRules.Locales.Contains(Locale)) return;
+        Cards = await Operations.Index(Locale, Query?[..Math.Min(Query.Length, 100)]);
+    }
+}

@@ -1,0 +1,41 @@
+@page "/Account/Login"
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignIn
+@inject UserManager<IdentityUser> Users
+@inject NavigationManager Navigation
+<PageTitle>Administrator sign in · Madness Kitchen</PageTitle>
+<section class="login panel">
+    <p class="eyebrow">THE EDITOR'S KITCHEN</p>
+    <h1>Welcome back.</h1>
+    <p>Sign in to work on your recipes.</p>
+    @if (Error != null) { <p role="alert" class="error">@Error</p> }
+    <EditForm Model="Input" OnValidSubmit="SignInUser" FormName="login">
+        <DataAnnotationsValidator /><ValidationSummary />
+        <label>Email <InputText @bind-Value="Input.Email" type="email" autocomplete="username" /></label>
+        <label>Password <InputText @bind-Value="Input.Password" type="password" autocomplete="current-password" /></label>
+        <button type="submit" class="primary">Sign in</button>
+    </EditForm>
+    <p class="muted">Accounts are provisioned by the site administrator.</p>
+</section>
+@code {
+    [SupplyParameterFromForm] private LoginInput Input { get; set; } = default!;
+    protected override void OnInitialized() => Input ??= new();
+    private string? Error;
+    private async Task SignInUser()
+    {
+        var result = await SignIn.PasswordSignInAsync(Input.Email, Input.Password, false, lockoutOnFailure: true);
+        if (result.Succeeded)
+        {
+            var user = await Users.FindByEmailAsync(Input.Email);
+            if (user != null && await Users.IsInRoleAsync(user, "Administrator")) Navigation.NavigateTo("/admin", forceLoad: true);
+            else { await SignIn.SignOutAsync(); Error = "Unable to sign in with these credentials."; }
+        }
+        else Error = "Unable to sign in. Check your credentials or try again later.";
+    }
+    private sealed class LoginInput
+    {
+        [Required, EmailAddress] public string Email { get; set; } = "";
+        [Required] public string Password { get; set; } = "";
+    }
+}

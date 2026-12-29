@@ -1,0 +1,125 @@
+<section class="panel editor-section">
+    <h2>Recipe overview <span class="badge">@Locale</span></h2>
+    <div class="form-grid">
+        <label>Title <InputText @bind-Value="Text.Title" maxlength="200" /></label>
+        <label>URL slug <InputText @bind-Value="Text.Slug" maxlength="100" /><small>Lowercase letters, numbers, and hyphens.</small></label>
+        <label class="wide">Short description <textarea @bind="Text.Description" @bind:event="oninput" @bind:after="NotifyChanged" rows="3" ></textarea></label>
+        <label>Adaptation <textarea @bind="Text.Adaptation" @bind:event="oninput" @bind:after="NotifyChanged" ></textarea></label>
+        <label>Equipment (one per line) <textarea @bind="Text.Equipment" @bind:event="oninput" @bind:after="NotifyChanged" rows="3" ></textarea></label>
+        <label>Base yield <InputNumber @bind-Value="Content.BaseYield" /></label>
+        <label>Yield unit <InputSelect @bind-Value="Content.YieldUnit">@foreach (var unit in RecipeRules.YieldUnits) { <option>@unit</option> }</InputSelect></label>
+        <label>Preparation (minutes) <InputNumber @bind-Value="Content.PreparationMinutes" /></label>
+        <label>Cooking (minutes) <InputNumber @bind-Value="Content.CookingMinutes" /></label>
+        <label>Waiting (minutes, optional) <InputNumber @bind-Value="Content.WaitingMinutes" /></label>
+        <label>Total elapsed (minutes) <InputNumber @bind-Value="Content.TotalMinutes" /></label>
+        <label>Cuisine / regional inspiration <InputText @bind-Value="Content.Cuisine" /></label>
+        <label>Dish type <InputText @bind-Value="Content.DishType" /></label>
+        <label>Cooking method <InputText @bind-Value="Content.Method" /></label>
+        <label class="check-label"><InputCheckbox @bind-Value="Content.ScalingEnabled" /> Enable servings adjustment</label>
+        <label>Minimum servings (optional) <InputNumber @bind-Value="Content.MinimumYield" /></label>
+        <label>Maximum servings (optional) <InputNumber @bind-Value="Content.MaximumYield" /></label>
+        <label class="wide">Batch and scaling guidance <textarea @bind="Text.BatchGuidance" @bind:event="oninput" @bind:after="NotifyChanged" ></textarea></label>
+    </div>
+</section>
+<section class="panel editor-section">
+    <h2>Structured ingredients</h2>
+    <p class="muted">Quantities, units, groups, and ordering are shared by both languages. Names and preparation notes are @Locale. Use Text / TextOnly with empty numeric fields for “to taste”.</p>
+    @foreach (var group in Content.Groups)
+    {
+        <fieldset class="ingredient-group-editor" @key="group.Id">
+            <legend>Group @(Content.Groups.IndexOf(group) + 1)</legend>
+            <div class="row-actions">
+                <button type="button" @onclick="() => Move(Content.Groups, group, -1)" aria-label="Move group up">↑ Group</button>
+                <button type="button" @onclick="() => Move(Content.Groups, group, 1)" aria-label="Move group down">↓ Group</button>
+                <button type="button" @onclick="() => RemoveGroup(group)">Remove group</button>
+            </div>
+            <label>Group heading (@Locale) <input @bind="Text.GroupNames[group.Id]" @bind:after="NotifyChanged" /></label>
+            @foreach (var line in group.Lines)
+            {
+                <div class="ingredient-row-editor" @key="line.Id">
+                    <p class="eyebrow">INGREDIENT @(group.Lines.IndexOf(line) + 1)</p>
+                    <div class="form-grid compact">
+                        <label>Quantity kind <InputSelect @bind-Value="line.Kind">@foreach (var kind in Enum.GetValues<QuantityKind>()) { <option value="@kind">@kind</option> }</InputSelect></label>
+                        <label>Scaling <InputSelect @bind-Value="line.Rule">@foreach (var rule in Enum.GetValues<ScalingRule>()) { <option value="@rule">@rule</option> }</InputSelect></label>
+                        <label>Quantity / lower <InputNumber @bind-Value="line.Lower" /></label>
+                        <label>Upper (ranges only) <InputNumber @bind-Value="line.Upper" /></label>
+                        <label>Unit <InputSelect @bind-Value="line.Unit">@foreach (var unit in RecipeRules.Units) { <option>@unit</option> }</InputSelect></label>
+                        <label class="check-label"><InputCheckbox @bind-Value="line.Optional" /> Optional</label>
+                        <label>Name (@Locale) <input @bind="Text.Ingredients[line.Id].Name" @bind:after="NotifyChanged" /></label>
+                        <label>Preparation (@Locale) <input @bind="Text.Ingredients[line.Id].Preparation" @bind:after="NotifyChanged" /></label>
+                        <label class="wide">Nonnumeric quantity text (@Locale) <input @bind="Text.Ingredients[line.Id].QuantityText" @bind:after="NotifyChanged" /></label>
+                    </div>
+                    <div class="row-actions">
+                        <button type="button" @onclick="() => Move(group.Lines, line, -1)" aria-label="Move ingredient up">↑ Up</button>
+                        <button type="button" @onclick="() => Move(group.Lines, line, 1)" aria-label="Move ingredient down">↓ Down</button>
+                        <button type="button" @onclick="() => RemoveLine(group, line)">Remove ingredient</button>
+                    </div>
+                </div>
+            }
+            <button type="button" @onclick="() => AddLine(group)">Add ingredient +</button>
+        </fieldset>
+    }
+    <button type="button" @onclick="AddGroup">Add ingredient group +</button>
+    <p class="muted">Household measures: teaspoon 5 ml, tablespoon 15 ml, cup 250 ml. No automatic unit conversions.</p>
+</section>
+<section class="panel editor-section">
+    <h2>Ordered instructions <span class="badge">@Locale</span></h2>
+    <p class="muted">Refer to ingredient names instead of fixed quantities in prose, so instructions remain consistent when servings change. Split allocations must be described proportionally. Times and temperatures do not scale.</p>
+    @foreach (var step in Content.Steps)
+    {
+        <div class="instruction-editor" @key="step">
+            <label>Step @(Content.Steps.IndexOf(step) + 1) <textarea @bind="Text.Instructions[step]" @bind:event="oninput" @bind:after="NotifyChanged" rows="3"></textarea></label>
+            <div class="row-actions">
+                <button type="button" @onclick="() => Move(Content.Steps, step, -1)" aria-label="Move instruction up">↑ Up</button>
+                <button type="button" @onclick="() => Move(Content.Steps, step, 1)" aria-label="Move instruction down">↓ Down</button>
+                <button type="button" @onclick="() => RemoveStep(step)">Remove step</button>
+            </div>
+        </div>
+    }
+    <button type="button" @onclick="AddStep">Add instruction +</button>
+</section>
+<section class="panel editor-section">
+    <h2>Notes and editorial record</h2>
+    <div class="form-grid">
+        <label>Ingredient and allergen checks (@Locale) <textarea @bind="Text.AllergenChecks" @bind:event="oninput" @bind:after="NotifyChanged" rows="3" ></textarea></label>
+        <label>Storage and reheating (@Locale, if offered) <textarea @bind="Text.Storage" @bind:event="oninput" @bind:after="NotifyChanged" rows="3" ></textarea></label>
+        <label>Public kitchen notes (@Locale) <textarea @bind="Text.Notes" @bind:event="oninput" @bind:after="NotifyChanged" rows="3" ></textarea></label>
+        <label>Source references (internal) <textarea @bind="Content.Source" @bind:event="oninput" @bind:after="NotifyChanged" rows="3" ></textarea></label>
+        <label>Publication blockers (internal) <textarea @bind="Content.Blockers" @bind:event="oninput" @bind:after="NotifyChanged" rows="3" ></textarea></label>
+        <label>Editorial notes (internal) <textarea @bind="Content.InternalNotes" @bind:event="oninput" @bind:after="NotifyChanged" rows="3" ></textarea></label>
+        <label class="check-label"><InputCheckbox @bind-Value="Content.Illustrative" /> Illustrative development content (public disclosure)</label>
+    </div>
+    <p class="muted">Cooking validation: unknown unless explicitly disclosed as untested demonstration content. This editor does not create cooking-test evidence.</p>
+</section>
+@code {
+    [Parameter, EditorRequired] public RecipeContent Content { get; set; } = default!;
+    [Parameter] public string Locale { get; set; } = "en";
+    [Parameter] public EventCallback Changed { get; set; }
+    private RecipeTranslation Text => Content.Translations[Locale];
+    private void EnsureStructure() { foreach (var text in Content.Translations.Values) text.EnsureStructure(Content); }
+    protected override void OnParametersSet() => EnsureStructure();
+    private async Task NotifyChanged() { EnsureStructure(); await Changed.InvokeAsync(); }
+    private async Task AddGroup() { Content.Groups.Add(new()); await NotifyChanged(); }
+    private async Task AddLine(IngredientGroup group) { group.Lines.Add(new()); await NotifyChanged(); }
+    private async Task AddStep() { Content.Steps.Add(Guid.NewGuid()); await NotifyChanged(); }
+    private async Task RemoveGroup(IngredientGroup group)
+    {
+        Content.Groups.Remove(group);
+        foreach (var t in Content.Translations.Values) { t.GroupNames.Remove(group.Id); foreach (var i in group.Lines) t.Ingredients.Remove(i.Id); }
+        await Changed.InvokeAsync();
+    }
+    private async Task RemoveLine(IngredientGroup group, Ingredient line)
+    {
+        group.Lines.Remove(line); foreach (var t in Content.Translations.Values) t.Ingredients.Remove(line.Id); await Changed.InvokeAsync();
+    }
+    private async Task RemoveStep(Guid step)
+    {
+        Content.Steps.Remove(step); foreach (var t in Content.Translations.Values) t.Instructions.Remove(step); await Changed.InvokeAsync();
+    }
+    private async Task Move<T>(List<T> list, T item, int delta)
+    {
+        var index = list.IndexOf(item); var target = index + delta;
+        if (target < 0 || target >= list.Count) return;
+        list.RemoveAt(index); list.Insert(target, item); await Changed.InvokeAsync();
+    }
+}

@@ -1,0 +1,28 @@
+@page "/{Locale}/recipes/{Slug}"
+@inject RecipeOperations Operations
+@inject NavigationManager Navigation
+@if (Recipe != null)
+{ <PageTitle>@Recipe.Title · Madness Kitchen</PageTitle><RecipeDisplay Recipe="Recipe" /> }
+else
+{
+    <PageTitle>@T("Recipe unavailable", "Recette non disponible")</PageTitle>
+    <h1>@T("This recipe isn't available in this language.", "Cette recette n’est pas disponible dans cette langue.")</h1>
+    <p>@T("It may be unpublished or have no current translation.", "Elle est peut-être non publiée ou sans traduction actuelle.")</p>
+    <a href="/@Locale/recipes">@T("Browse recipes", "Consulter les recettes")</a>
+}
+@code {
+    [Parameter] public string Locale { get; set; } = "en";
+    [Parameter] public string Slug { get; set; } = "";
+    [CascadingParameter] public HttpContext? HttpContext { get; set; }
+    private PublicRecipe? Recipe;
+    private string T(string en, string fr) => Locale == "fr-CA" ? fr : en;
+    protected override async Task OnParametersSetAsync()
+    {
+        Recipe = await Operations.GetPublic(Locale, Slug);
+        if (Recipe == null && HttpContext != null) HttpContext.Response.StatusCode = 404;
+        else if (Recipe != null && Recipe.Languages[Locale] != Slug)
+        {
+            HttpContext?.Response.Redirect($"/{Locale}/recipes/{Recipe.Languages[Locale]}", permanent: true);
+        }
+    }
+}
