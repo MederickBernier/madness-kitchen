@@ -1,245 +1,111 @@
-# ADR-0004 — Select Blazor Rendering and Interactivity
+# ADR-0004 — Use Blazor SSR with a small local portion widget
 
-- Status: Provisionally authorized for implementation (first-workflow brief, 2026-12-29)
-- Date: 2026-12-20
-- Scope: Public rendering, ingredient scaling, and administrative interaction
+- Status: Accepted
+- Original proposal: 2026-12-20
+- Decision: 2026-12-29
+- Authority: The maintainer explicitly selected Blazor SSR and a small JavaScript
+  portion widget, retaining the ASP.NET backend and Blazor admin, and requested
+  implementation, validation, and a commit.
+- Scope: Public rendering, ingredient scaling, saved previews, and administration
 
 ## Context
 
-Madness Kitchen has two different interaction patterns.
+Visitors primarily read recipes, adjust servings, and check ingredients.
+Administrators use a stateful editor with explicit saves, review, and publication.
+Reading must work before interactive startup, and loaded portion controls must
+continue working without a server connection.
 
-Public visitors primarily read recipes, with lightweight interactions:
+The first workflow provisionally used prerendered Interactive WebAssembly for
+public ingredients and Interactive Server for administration and preview controls.
+After native relinking and payload optimization, a cold Slow 4G / 4× CPU sample
+still required 14.82 seconds before public controls became usable. The maintainer
+rejected that delay and selected the SSR/widget alternative in the
+[rendering review](../docs/rendering-options-review.md). That explicit choice
+also amends [ADR-0001](0001-use-aspnet-core-and-blazor.md)'s C# browser-scaling requirement.
 
-- Adjusting yield.
-- Checking ingredients.
-- Resetting selections.
+## Decision
 
-Administrators use stateful editing workflows:
+- Render public pages and saved-draft previews with Blazor static SSR.
+- Enhance the ingredient section with a small dependency-free JavaScript module.
+- Keep Interactive Server for the administrator workspace and editor.
+- Keep supported ASP.NET Core Identity HTTP login/logout and server authorization.
+- Keep one ASP.NET Core deployment, PostgreSQL, and existing C# application operations.
+- Remove the WebAssembly client project, runtime downloads, and build dependencies.
 
-- Editing structured ingredients and instructions.
-- Validating drafts.
-- Previewing content.
-- Publishing revisions.
+The widget reads original quantities and constraints from lossless decimal strings
+in server-rendered data attributes. It receives only the ingredient projection;
+saved-draft data is rendered only after administrator authorization. It changes
+the current DOM, never stored content. Application operations remain in C# behind
+the same authorization, concurrency, and transaction boundaries. No new API caller
+exists, so no separate API or HTTP layer is introduced.
 
-Public recipe content must remain readable before interactive features
-initialize or if those features fail.
+## Decimal contract and preserved behavior
 
-The rendering approach should preserve C# implementation while keeping
-public interactions responsive and administration manageable.
+C# remains the server reference for recipe rules, calculations, and validation.
+The browser uses BigInt coefficients matching System.Decimal's 96-bit coefficient,
+maximum scale of 28, and ties-to-even intermediate rounding. It never calculates
+quantities with JavaScript floating-point numbers. Display rounds to two decimals,
+midpoint away from zero, with a localized positive-underprecision marker.
 
-## Provisionally authorized decision
+Always calculate original amount × selected servings ÷ base yield, including both
+range endpoints. Respect fixed ingredients, nonnumeric text, disabled scaling,
+non-serving yields, global input limits, and recipe-specific limits. EN accepts
+the decimal point; fr-CA accepts the decimal comma. Keep exact selected-yield text,
+checks through adjustments/reset, explicit clear checks, and unchanged cooking
+times and temperatures. Compare parsing, arithmetic, and display with C# in the
+test suite whenever either implementation changes.
 
-Use:
+## Startup, navigation, and printing
 
-- Static server-side rendering for public pages by default.
-- Prerendered Interactive WebAssembly components for public yield
-  adjustment and ingredient checkboxes.
-- Interactive Server components for recipe administration.
-- The supported Identity integration for authentication pages and operations.
+Initial HTML includes the base recipe, all instructions, and disabled controls.
+The small module enables controls independently of Blazor startup. A noscript
+message explains how to enable adjustments. Failed enhancement leaves readable
+base content and disabled controls. Startup status reserves its space.
 
-Verify the exact configuration against the selected framework version
-before implementation.
+The standard Blazor JavaScript initializer observes enhanced navigation and
+initializes new ingredient markup. Fragment navigation retains current selections;
+new recipe/language pages start from their own base values. Listener replacement
+avoids duplicate event handling when enhanced navigation reuses DOM nodes.
 
-## Public rendering
+Typing updates the selected yield and quantities on the input event, including
+before blur. Printing uses that same live DOM. Authorized draft prints retain the
+saved revision and unpublished-content warning.
 
-Return meaningful recipe HTML in the initial response.
+## Administration and authentication
 
-Include:
-
-- Recipe identity and description.
-- Base yield and ingredient quantities.
-- Instructions.
-- Relevant notes.
-
-Do not require interactive initialization to read the recipe.
-
-Search and filtering must provide an appropriate server-backed workflow;
-their detailed interaction design is separate from the yield widget.
-
-## Public interactive component
-
-Keep the yield selector and ingredient list within one coordinated
-interactive boundary.
-
-The component receives a public recipe projection containing only:
-
-- Base yield.
-- Supported yield constraints.
-- Ingredient groups.
-- Quantities and ranges.
-- Units and localized display text.
-- Scaling rules.
-- Relevant batch-size notes.
-
-It does not receive internal editorial information or credentials.
-
-Calculate quantity changes locally from the original values.
-
-Checking ingredients and changing yield must not modify stored content.
-
-## Initialization behaviour
-
-During prerendering and interactive startup:
-
-- Show the base recipe.
-- Avoid unnecessary duplicate database reads.
-- Transfer only the public state required by the component.
-- Do not present enabled-looking controls that cannot operate.
-- Avoid resetting visible selections during activation.
-- Avoid unexpected layout shifts.
-
-Validate behaviour through a prototype before extending the pattern.
-
-## Administrative interaction
-
-Use Interactive Server for the editor.
-
-Administrative components call authorized server application operations.
-
-Requirements:
-
-- Explicit save feedback.
-- Clear connection-loss handling.
-- Short-lived database contexts per operation.
-- Concurrency checks for saves and publication.
-- No assumption that in-memory editor state is durable.
-
-Administrative interactivity requires a working server connection.
-
-## Authentication
-
-Use supported ASP.NET Core Identity patterns for the selected framework.
-
-Do not force login, logout, or account-management operations into an
-interactive component when the supported integration uses ordinary
-HTTP requests and server-rendered pages.
-
-Authorization remains enforced server-side.
-
-## Printing
-
-The print representation must reflect the currently selected yield.
-
-Do not depend on a separate server-rendered print page unless the selected
-yield is transferred and validated explicitly.
-
-Keep the original readable recipe available when interactivity is unavailable.
+The editor remains Interactive Server and calls authorized server application
+operations directly. Saves/publication remain explicit and version-checked with
+short-lived database contexts. Connection loss shows recovery guidance; only a
+confirmed save is durable. Public and preview ingredient controls require no
+server circuit. Loading a preview still requires authenticated server access.
 
 ## Alternatives considered
 
-### Interactive Server for all interactions
+- An ASP.NET API plus Blazor WebAssembly retains the runtime startup dependency.
+  An API can be added when a real remote consumer needs the application operations.
+- Interactive Server for public controls reduces downloads but loses disconnected
+  calculation and adds public server circuits.
+- Interactive Auto selects a renderer per component instance; it does not hand an
+  existing server instance to WebAssembly in the same visit. This adds execution
+  paths without retaining the required disconnected first-visit behavior.
+- A custom server-to-WebAssembly handoff adds state coordination and runtime cost
+  disproportionate to this interaction.
 
-Benefits:
+## Consequences and validation
 
-- Less browser runtime download.
-- A single interactive execution model.
+Public controls no longer wait for .NET downloads. The trade-off is a second,
+bounded decimal presentation implementation whose parity must be maintained.
+Node.js 22+ is required for parity tests; there is no npm dependency, frontend
+bundler, or Node production service. BigInt-capable modern browsers are required
+for enhancement. Administration still needs its server connection.
 
-Trade-offs:
+The [SSR validation record](../docs/ssr-portion-validation.md) records functional,
+print, authorization, disconnected, and mobile checks. Two cold samples reached
+the ingredients-ready mark at 1.609 and 1.590 seconds on the same throttling
+profile, meeting the local review target of three seconds. These are local
+diagnostics, not a production latency guarantee. Physical mobile devices,
+other engines, and comprehensive accessibility remain further coverage.
 
-- Public quantity adjustments depend on server connectivity.
-- Each interaction can require network communication.
-- Public traffic creates additional server-side interactive state.
-
-Not proposed as the default for the public yield widget.
-
-### Interactive WebAssembly for the entire application
-
-Benefits:
-
-- Consistent browser-side interaction model.
-
-Trade-offs:
-
-- Broader client payload.
-- Administrative data access requires explicit server endpoints.
-- More client/server coordination than the initial application needs.
-
-Not proposed for the entire application.
-
-### Interactive Auto
-
-Could combine initial server interaction with later browser execution.
-
-Not proposed initially because execution can differ between visits,
-increasing the behaviours we must reason about and test.
-
-Reconsider only if measured benefits justify that complexity.
-
-### JavaScript yield widget
-
-Could implement the public interaction with a small browser payload.
-
-Not selected as the proposed starting point because the project explicitly
-aims to use C# for interactive recipe behaviour.
-
-It remains a possible alternative if the Blazor client payload proves
-disproportionate to the feature.
-
-## Consequences
-
-### Benefits
-
-- Public reading does not depend on interactive startup.
-- Quantity adjustments execute without a server round trip after startup.
-- Shared C# calculation rules can be tested independently.
-- Administration keeps database operations on the server.
-- Different execution models match different workflows.
-
-### Costs and constraints
-
-- The solution uses more than one rendering mode.
-- WebAssembly introduces a runtime and assembly download.
-- Prerendering and client activation require careful state handling.
-- Interactive Server administration depends on connection availability.
-- Hosting must support the administrative connection model.
-- Public browser assemblies must contain no secrets.
-
-## Validation checkpoint
-
-Build a representative recipe page and editor prototype.
-
-Verify:
-
-1. Recipe content is present in the initial HTML.
-2. The base recipe remains usable without interactive startup.
-3. Quantity changes run locally after initialization.
-4. Ingredient selections survive yield changes.
-5. Printed quantities match the selected yield.
-6. EN and FR-CA formatting remains consistent.
-7. Draft preview remains authorized.
-8. Administrative connection loss produces understandable feedback.
-9. Browser download and startup costs are acceptable on a mobile connection.
-
-## Acceptance condition
-
-Accept this ADR after reviewing the proposed approach and validating its
-critical behaviours against the selected framework version.
-
-If the prototype reveals excessive complexity or startup cost, revise
-the proposal before expanding implementation.
-
-## Boundaries
-
-This decision does not select:
-
-- Exact framework versions.
-- UI component library.
-- Final project names.
-- Hosting provider.
-- Search implementation.
-- Offline recipe support.
-- Persistence of visitor selections across visits.
-
-## Related documents
-
-- `0001-use-aspnet-core-and-blazor.md`
-- `../docs/architecture.md`
-- `../docs/design.md`
-- `../docs/development-and-delivery.md`
-## Implementation checkpoint
-
-The three-project mixed-rendering application has been implemented. Initial HTML, local public scaling, selection preservation, locale formatting, authorized preview, and server administration are covered by HTTP, integration, and browser checks. See [the implementation record](../docs/implementation-milestone.md).
-
-[Print and mobile validation](../docs/print-and-mobile-validation.md) now records visually reviewed native PDFs, responsive and keyboard checks, and a published Release startup measurement. On the sampled cold Slow 4G / 4× CPU profile, reading painted around 1.35 s and controls activated at 19.51 s, with about 2.3 MB transferred. The remaining decision is whether that interaction delay meets the product's startup budget. Keep this ADR provisional until that cost is explicitly reviewed; successful functional validation alone does not silently accept it. Physical mobile devices and other browser engines remain additional coverage.
-
-The authorized [startup optimization follow-up](../docs/print-and-mobile-validation.md#startup-optimization-follow-up) keeps these rendering modes and C# calculations. Native relinking and explicit EN/fr-CA decimal formatting allow the browser runtime to omit ICU and timezone data. A repeat cold-network sample reduced transfer from 2.31 to 1.58 MB and activation from 19.15 to 14.82 seconds, with content painting around 1.3 seconds. Server localization is retained. The numeric browser contract must be revisited before adding cultures or culture-dependent browser features. The remaining startup-budget decision keeps this ADR provisional.
+This decision does not add offline page loading, persisted visitor selections,
+new locales, a hosting provider, or broader release features. Revisit the decimal
+contract before adding locales or new client calculations.

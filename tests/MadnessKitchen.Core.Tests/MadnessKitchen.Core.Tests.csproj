@@ -6,4 +6,8 @@
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="portions-parity.mjs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/MadnessKitchen.Web/wwwroot/js/portions.mjs" Link="portions.mjs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

@@ -8,21 +8,11 @@ The initial application is for local review. The included recipes are illustrati
 
 Install .NET SDK **10.0.405** and Docker Desktop with the Linux engine running. Commands below run from the repository root. Ports **54329** (database) and **5150** (app) are loopback-only.
 
-Install the matching WebAssembly native build tools from this checkout before
-building or publishing. The SDK's workload manifest selects the runtime
-packs; merely seeing `wasm-tools` in the installed list does not prove the
-matching packs are present.
-
-```powershell
-dotnet workload install wasm-tools --skip-manifest-update --source https://api.nuget.org/v3/index.json
-```
-
-Release explicitly requires native runtime relinking. The validated packs are
-**10.0.16**. The browser uses invariant globalization with explicit EN/fr-CA
-decimal formats; localized recipe text still comes from the server. Adding
-browser dates, currency, collation, or additional locales requires revisiting
-that bounded choice. Server localization and administrator formatting retain
-their normal culture support.
+Install **Node.js 22+** to run the decimal parity test. Node is test tooling only;
+the application has no npm packages, frontend bundler, or Node production service.
+WebAssembly workloads/native packs are no longer required. Public pages and saved
+previews use Blazor static SSR with a small local JavaScript portion widget;
+administration remains Blazor Interactive Server. See [ADR-0004](adr/0004-select-blazor-rendering-and-interactivity.md).
 
 PostgreSQL runs in the `madness-kitchen-db-1` Docker container, with data retained in the `madness-kitchen_postgres-data` volume. The application runs on the host through the .NET CLI and connects to `127.0.0.1:54329`, which Docker forwards to PostgreSQL's container port `5432`. A separate PostgreSQL installation is unnecessary.
 
@@ -76,14 +66,15 @@ dotnet ef migrations has-pending-model-changes --project src/MadnessKitchen.Web 
 
 PostgreSQL integration/HTTP tests require `KITCHEN_TEST_CONNECTION`. They explicitly skip when it is absent and reject a non-loopback database or a name not ending in `_test`. Each test uses its own generated schema, applies the real migrations, and removes only that schema afterward. No database is dropped or reset. Unit tests need no database.
 
-`--no-build` assumes the preceding build succeeded after the last code change. Package restore may need network access. In a restricted agent sandbox, restore, the WebAssembly build task host, Docker, and local socket tests required execution outside the sandbox; this is an environment limitation, not an alternative application setup.
+`--no-build` assumes the preceding build succeeded after the last code change. Package restore may need network access. In a restricted agent sandbox, restore, Docker, and local socket tests required execution outside the sandbox; this is an environment limitation, not an alternative application setup.
 
-See [print and mobile validation](docs/print-and-mobile-validation.md) for the
-verified PDF cases, responsive checks, and commands to measure a published
-Release bundle. The [startup optimization follow-up](docs/print-and-mobile-validation.md#startup-optimization-follow-up)
-reduced cold transfer from 2.31 MB to 1.58 MB and activation from 19.15 to 14.82
-seconds on Slow 4G with 4× CPU slowdown; content still painted around 1.3 seconds.
-The remaining cold-start cost stays a product decision under ADR-0004.
+See [SSR portion validation](docs/ssr-portion-validation.md) for the current
+functional, PDF, disconnected, and startup checks. Two cold Slow 4G / 4× CPU
+samples activated controls at **1.609 and 1.590 seconds**, transferring about
+68.6 kB for the page and its assets, compared with the previous WebAssembly
+sample's 14.82 seconds and 1.58 MB. These are local diagnostic measurements.
+The [earlier print/mobile record](docs/print-and-mobile-validation.md) retains
+the original PDF/responsive checks and historical startup comparisons.
 
 ## Review the workflow
 
@@ -95,7 +86,7 @@ The remaining cold-start cost stays a product decision under ADR-0004.
 6. Read the public recipe, adjust servings, and print with the selected quantities.
 7. Start a new revision draft and save edits. The public page stays on the previous frozen revision until publication.
 
-The editor flags unsaved input and stale versions. After a conflict, preserve/copy your input and deliberately reload the saved version. Connection loss can interrupt an unsaved session; only a confirmed save is durable. Administration uses a server connection; public ingredient calculation executes in the browser after startup. Base ingredients and instructions are present in the initial HTML with controls disabled until active.
+The editor flags unsaved input and stale versions. After a conflict, preserve/copy your input and deliberately reload the saved version. Connection loss can interrupt an unsaved session; only a confirmed save is durable. Administration uses a server connection. Public and preview ingredient calculation executes locally from original decimal values, preserving EN/fr-CA formatting, ranges, fixed quantities, checks, and selected-yield printing. Base ingredients and instructions are present in the initial HTML with controls disabled until the module is ready. Loaded controls keep working if the server stops; offline page loading and selections across visits are not implemented.
 
 ## Database changes and stopping
 

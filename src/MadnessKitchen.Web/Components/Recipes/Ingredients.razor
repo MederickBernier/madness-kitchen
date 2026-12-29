@@ -1,0 +1,59 @@
+<section id="ingredients" class="ingredients panel" lang="@Data.Locale" data-portion-widget data-portion-ready="false"
+         data-base-yield="@Decimal(Data.BaseYield)" data-minimum-yield="@OptionalDecimal(Data.MinimumYield)"
+         data-maximum-yield="@OptionalDecimal(Data.MaximumYield)" data-scalable="@((Data.ScalingEnabled && Data.YieldUnit == "servings") ? "true" : "false")">
+    <p class="eyebrow">@T("MAKE IT YOURS", "À VOTRE MESURE")</p>
+    <h2>@T("Ingredients", "Ingrédients")</h2>
+    <p class="selected-yield" aria-live="polite">@T("For", "Pour") <strong>@(Data.BaseYield > 0 ? QuantityScaling.YieldNumber(Data.BaseYield, Data.Locale) : T("Not specified", "Non précisé"))</strong> @QuantityScaling.Unit(Data.YieldUnit, Data.Locale)</p>
+    @if (Data.ScalingEnabled && Data.YieldUnit == "servings")
+    {
+        <fieldset class="portion-controls no-print" disabled>
+            <legend>@T("Adjust servings", "Ajuster les portions")</legend>
+            <div class="portion-row">
+                <button type="button" data-portion-action="decrease" aria-label="@T("Decrease servings", "Diminuer les portions")">−</button>
+                <label class="yield-label">@T("Servings", "Portions")
+                    <input data-yield-input aria-label="@T("Servings", "Portions")" inputmode="decimal" value="@QuantityScaling.YieldNumber(Data.BaseYield, Data.Locale)" aria-invalid="false" aria-describedby="yield-help yield-error" />
+                </label>
+                <button type="button" data-portion-action="increase" aria-label="@T("Increase servings", "Augmenter les portions")">+</button>
+                <button type="button" class="text-button" data-portion-action="reset">@T("Reset", "Réinitialiser")</button>
+            </div>
+            <p id="yield-help" class="muted">@T("Original yield:", "Rendement initial :") @QuantityScaling.YieldNumber(Data.BaseYield, Data.Locale) · @T("Input range: 0.000001–10,000. Times and temperatures stay the same.", "Plage de saisie : 0,000001–10 000. Les temps et températures restent les mêmes.")
+                @if (Data.MinimumYield != null || Data.MaximumYield != null)
+                { <span>@T("Recipe limits:", "Limites de la recette :") @(Data.MinimumYield?.ToString(QuantityScaling.NumberFormat(Data.Locale)) ?? "—") – @(Data.MaximumYield?.ToString(QuantityScaling.NumberFormat(Data.Locale)) ?? "—")</span> }
+            </p>
+        </fieldset>
+        <p class="portion-status no-print muted" role="status">
+            <span data-portion-status="starting">@T("Portion controls are starting. The original recipe is ready to read.", "Les commandes démarrent. La recette originale est prête à lire.")</span>
+            <span data-portion-status="ready" class="status-hidden" aria-hidden="true">@T("Portion controls are ready. Adjust servings above.", "Les commandes sont prêtes. Ajustez les portions ci-dessus.")</span>
+        </p>
+    }
+    <p id="yield-error" data-yield-error role="alert" class="error no-print" hidden></p>
+    <noscript><p class="no-print muted">@T("Enable JavaScript to adjust servings and check ingredients. The original recipe is shown below.", "Activez JavaScript pour ajuster les portions et cocher les ingrédients. La recette originale est affichée ci-dessous.")</p></noscript>
+    @if (Data.BatchGuidance.Length > 0) { <p class="batch-note">@Data.BatchGuidance</p> }
+    @foreach (var group in Data.Groups)
+    {
+        @if (group.Name.Length > 0) { <h3>@group.Name</h3> }
+        <ul class="ingredient-list">
+            @foreach (var line in group.Lines)
+            {
+                <li data-ingredient="@line.Id" data-kind="@line.Kind" data-rule="@line.Rule"
+                    data-lower="@OptionalDecimal(line.Lower)" data-upper="@OptionalDecimal(line.Upper)"
+                    data-unit="@(line.Unit == "item" ? "" : QuantityScaling.Unit(line.Unit, Data.Locale))">
+                    <label>
+                        <input type="checkbox" disabled aria-label="@(T("Mark prepared: ", "Marquer comme préparé : ") + line.Name)" />
+                        <span><strong class="quantity">@QuantityScaling.Display(line, Data, Data.BaseYield)</strong> @line.Name
+                            @if (line.Preparation.Length > 0) { <span>, @line.Preparation</span> }
+                            @if (line.Optional) { <em> (@T("optional", "facultatif"))</em> }
+                        </span>
+                    </label>
+                </li>
+            }
+        </ul>
+    }
+    <button class="text-button no-print" disabled data-portion-action="clear">@T("Clear ingredient checks", "Effacer les coches")</button>
+</section>
+@code {
+    [Parameter, EditorRequired] public IngredientPanel Data { get; set; } = default!;
+    private string T(string en, string fr) => Data.Locale == "fr-CA" ? fr : en;
+    private static string Decimal(decimal value) => QuantityScaling.YieldNumber(value, "en");
+    private static string? OptionalDecimal(decimal? value) => value is { } number ? Decimal(number) : null;
+}

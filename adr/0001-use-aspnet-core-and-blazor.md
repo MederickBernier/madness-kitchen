@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-20
+- Amended: 2026-12-29, explicitly authorized by the maintainer's SSR/widget task
 - Scope: Application framework and UI technology
 
 ## Context
@@ -36,6 +37,13 @@ Use C# for:
 - Ingredient-scaling calculations.
 - Interactive Blazor components.
 - Server-side validation.
+
+The 2026-12-29 amendment permits a small JavaScript portion widget over Blazor
+static SSR. C# remains the authoritative server calculation and validation
+reference. The widget uses exact decimal arithmetic and is compared against
+C# through deterministic parity tests. This bounded presentation exception
+replaces browser C# scaling; it does not change the ASP.NET backend, Blazor
+administration, or one-application deployment. See [ADR-0004](0004-select-blazor-rendering-and-interactivity.md).
 
 Deploy one application initially.
 

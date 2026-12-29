@@ -104,8 +104,7 @@ public static class QuantityScaling
         NumberGroupSeparator = "\u00a0"
     });
 
-    // Only decimal quantities are formatted in the browser. Keep SSR and the
-    // invariant WebAssembly runtime identical without shipping a culture database.
+    // The explicit decimal format contract is shared by SSR and the browser widget.
     public static NumberFormatInfo NumberFormat(string locale) => locale switch
     {
         "en" => NumberFormatInfo.InvariantInfo,

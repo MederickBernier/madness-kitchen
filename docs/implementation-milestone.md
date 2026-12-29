@@ -1,10 +1,18 @@
 # First working recipe workflow
 
-Status: Implemented locally; verification recorded below. This is a bounded implementation checkpoint, not approval of the entire public-release roadmap.
+Status: Implemented locally. Current rendering uses Blazor SSR with a small local
+portion widget, accepted under ADR-0004; see [current validation](ssr-portion-validation.md).
+The initial milestone and earlier WebAssembly measurements below are historical.
+This is a bounded implementation checkpoint, not approval of the entire public-release roadmap.
 
 ## Authorization and reconciliation
 
-The implementation brief supplied on 2026-12-29 authorizes the three production projects, PostgreSQL/EF Core, Identity, one deployment, explicit draft saves and migrations, standard Blazor components with custom CSS, Docker Compose, publication in either EN or FR-CA, servings adjustment, and ADR-0005. ADR-0004 is provisionally authorized; its acceptance requires technical validation. Production hosting remains deferred.
+The implementation brief supplied on 2026-12-29 authorized the original three
+production projects, PostgreSQL/EF Core, Identity, one deployment, explicit draft
+saves and migrations, standard Blazor components with custom CSS, Docker Compose,
+publication in either EN or FR-CA, servings adjustment, and ADR-0005. The later
+explicit SSR/widget task amends ADR-0001 and accepts revised ADR-0004 after
+validation. Production hosting remains deferred.
 
 The repository's ADR directory is `adr/`, not `docs/adr/`. References are corrected accordingly. References to already-existing model/workflow/delivery documents as “planned” have been removed. The original documents describe a broader release; their remaining discovery, media, and operational proposals are not requirements to implement incidentally in this checkpoint.
 
@@ -12,7 +20,7 @@ The repository's ADR directory is `adr/`, not `docs/adr/`. References are correc
 
 - Core: recipe content contracts, publication completeness rules, translation completeness, public projections, decimal scaling and formatting. No ASP.NET Core or persistence dependency.
 - Web: static public pages, Identity login/logout, server-authorized operations, PostgreSQL mappings/migrations, administrator editor and saved preview.
-- Web.Client: public ingredient controls, browser-local quantity calculations, and ingredient checks. Receives the ingredient projection only. Authorized preview runs the same component with Interactive Server.
+- Browser assets in Web: static SSR ingredients enhanced by a small local decimal-safe JavaScript module for quantities and checks, including authorized saved previews. The former Web.Client project has been removed; Core remains the C# calculation/validation reference.
 
 Revision content is a typed structured JSON document stored as PostgreSQL `jsonb`. Decimal quantities, ingredient IDs, groups, steps, translations, and their list ordering are explicit fields, not parsed prose. Recipe pointers, revision identity/number, review/publication language sets, reserved slugs, Identity, and publication events are relational. This is a deliberate initial mapping, not an alternative publication model. The snapshot is bounded to 200,000 serialized characters, 30 groups, 200 ingredient lines, and 100 instructions.
 
@@ -52,7 +60,7 @@ Verified against official sources before scaffolding:
 
 ## Verification and remaining limits
 
-Final observed checks (2026-12-29):
+Initial milestone checks (2026-12-29; subsequent checks are linked above):
 
 - `dotnet restore MadnessKitchen.slnx --locked-mode -m:1`: passed. `dotnet tool restore`: passed.
 - `dotnet build MadnessKitchen.slnx --no-restore -m:1`: passed, zero warnings/errors.
@@ -66,9 +74,20 @@ Final observed checks (2026-12-29):
 
 Follow-up [print and mobile validation](print-and-mobile-validation.md) completed native Edge PDF review for EN, FR-CA, A5 pagination, and an authorized saved draft. It fixed sparse print pagination, preserved printed draft warnings, and made servings update while typing before Ctrl+P. Responsive reading was checked from 320 to 1280 px, with focused keyboard and localized decimal entry checks.
 
-The published Release bundle transferred about 2.3 MB on the measured cold Slow 4G / 4× CPU sample: content painted around 1.35 s and ingredient controls activated at 19.51 s. Startup messages now reserve their space; the trace captured no layout shifts. ADR-0004 remains provisionally authorized pending an explicit decision on that cold-start cost. Comprehensive accessibility, physical mobile devices, other print engines, and a clean-checkout setup rehearsal remain unverified. This checkpoint does not establish WCAG conformance or production readiness. Hosting, durable authentication-key configuration, production recovery/access revocation tooling, deployment, backups/restore rehearsal, media, richer discovery, and review of real source recipes remain future bounded work. No external deployment, source publication, push, or merge is authorized or performed.
+The original WebAssembly Release bundle transferred about 2.3 MB on the measured
+cold Slow 4G / 4× CPU sample: content painted around 1.35 s and ingredient controls
+activated at 19.51 s. Startup messages reserved their space; the trace captured
+no layout shifts. This cost kept ADR-0004 provisional at that checkpoint and led
+to the optimization and SSR follow-ups. Comprehensive accessibility, physical
+mobile devices, other print engines, and a clean-checkout setup rehearsal remain
+unverified. This checkpoint does not establish WCAG conformance or production
+readiness. Hosting, durable authentication-key configuration, production recovery,
+deployment, backup rehearsal, media, richer discovery, and review of real source
+recipes remain future bounded work. No external deployment, source publication,
+push, or merge was performed.
 
-Next bounded step: review the measured mobile startup cost and set an acceptable interaction budget before expanding the public interactive surface. Physical-device/accessibility review and a small real-source editorial batch can follow independently.
+Next bounded step: check the accepted SSR/widget interaction on physical mobile
+devices and another browser engine, including accessibility and printing.
 
 The subsequent [startup optimization](print-and-mobile-validation.md#startup-optimization-follow-up)
 retains C# browser-local scaling, adds explicit EN/fr-CA decimal formats, removes
@@ -77,7 +96,8 @@ Release relinking. A fresh comparison reduced cold transfer by 31.7% and
 activation by 22.6% (19.15 to 14.82 seconds), with content painting around 1.3
 seconds. All 35 tests passed, including 12 added parsing/round-trip cases;
 Core also passed under invariant globalization. Server localization remains
-fully supported. The startup budget and real-device coverage remain open.
+fully supported. That historical 14.82-second result was rejected and superseded
+by the accepted SSR/widget implementation; real-device coverage remains open.
 
 ## Docker Desktop startup follow-up
 

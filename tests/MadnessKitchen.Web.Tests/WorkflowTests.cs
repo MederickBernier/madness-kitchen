@@ -284,7 +284,11 @@ public sealed class WorkflowTests : IAsyncLifetime
         var publicHtml = await anonymous.GetStringAsync($"/en/recipes/{draft.Content.Translations["en"].Slug}");
         Assert.Contains("400 g", publicHtml);
         Assert.Contains("Warm the beans", publicHtml);
-        Assert.Contains("disabled", publicHtml); // prerendered controls wait for interactive startup
+        Assert.Contains("disabled", publicHtml); // SSR controls wait for the small enhancement module.
+        Assert.Contains("data-portion-widget", publicHtml);
+        Assert.Contains("portions", publicHtml);
+        Assert.Contains("data-lower=\"400\"", publicHtml);
+        Assert.DoesNotContain("webassembly", publicHtml, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("SECRET EDITORIAL", publicHtml);
         Assert.Equal(System.Net.HttpStatusCode.NotFound, (await anonymous.GetAsync("/fr-CA/recipes/translation-unavailable")).StatusCode);
     }

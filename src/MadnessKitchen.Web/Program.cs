@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddRazorComponents().AddInteractiveServerComponents().AddInteractiveWebAssemblyComponents();
+builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<AuthenticationStateProvider, AdminAuthenticationStateProvider>();
 builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
@@ -92,8 +92,7 @@ app.MapPost("/Account/Logout", async (HttpContext context, Microsoft.AspNetCore.
     return Results.LocalRedirect("/en/recipes");
 }).RequireAuthorization();
 app.MapStaticAssets();
-app.MapRazorComponents<App>().AddInteractiveServerRenderMode().AddInteractiveWebAssemblyRenderMode()
-    .AddAdditionalAssemblies(typeof(MadnessKitchen.Web.Client._Imports).Assembly);
+app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 app.Run();
 
 public partial class Program;

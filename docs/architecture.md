@@ -2,7 +2,7 @@
 
 Implementation status: the first workflow is implemented. The brief authorizes the decisions recorded below; broader media, discovery, and hosting proposals remain deferred. See the [first-workflow implementation record](implementation-milestone.md).
 
-- Status: First workflow authorized; rendering provisional; broader architecture draft
+- Status: First workflow implemented; SSR/widget rendering accepted; broader architecture draft
 - Scope: Application boundaries, rendering, persistence, and deployment
 - Related documents:
   - `mvp-scope.md`
@@ -44,11 +44,14 @@ clear responsibilities and a manageable deployment.
 - Server-rendered public recipe content.
 - Browser-side execution for public yield adjustment.
 - Interactive server-side administration.
-- Three production projects with feature-oriented organization.
+- Two production projects with feature-oriented organization.
 - Application operations called directly by server components.
 - Media storage remains a later proposal; no upload endpoint is enabled.
 
-The implementation brief authorizes the three-project structure and direct application operations. Rendering is provisionally authorized under ADR-0004. Media storage remains deferred.
+The implementation brief authorized direct application operations and the original
+three-project structure. The maintainer's 2026-12-29 SSR/widget task supersedes the
+WebAssembly client project and accepts the revised rendering choice under
+[ADR-0004](../adr/0004-select-blazor-rendering-and-interactivity.md). Media storage remains deferred.
 
 ### Implementation selections and remaining choices
 
@@ -84,9 +87,9 @@ Do not introduce:
 
 Add infrastructure only when an implemented requirement needs it.
 
-## 4. Proposed solution structure
+## 4. Implemented solution structure
 
-    MadnessKitchen.sln
+    MadnessKitchen.slnx
     global.json
     Directory.Build.props
     Directory.Packages.props
@@ -94,7 +97,6 @@ Add infrastructure only when an implemented requirement needs it.
     src/
       MadnessKitchen.Core/
       MadnessKitchen.Web/
-      MadnessKitchen.Web.Client/
 
     tests/
       MadnessKitchen.Core.Tests/
@@ -102,7 +104,8 @@ Add infrastructure only when an implemented requirement needs it.
 
     docs/
 
-This physical structure was authorized and implemented for the first complete recipe workflow. The solution uses the SDK-native MadnessKitchen.slnx format.
+The SSR/widget follow-up removes the former WebAssembly client project. Browser
+enhancement lives in Web's static assets; there is no separate frontend build or deployment.
 
 ### 4.1 MadnessKitchen.Core
 
@@ -144,44 +147,31 @@ Organize application operations and components by feature where practical.
 Keep persistence configuration separate from recipe business rules, even
 when they reside in the same project.
 
-### 4.3 MadnessKitchen.Web.Client
+### 4.3 Browser assets
 
-Contains browser-executed interactive components:
-
-- Yield adjustment.
-- Scaled ingredient presentation.
-- Ingredient checkbox state.
-- Other browser interactions introduced by confirmed requirements.
-
-This project receives public recipe data only.
-
-It must not contain:
-
-- Database connections.
-- Server secrets.
-- Administrator-only records.
-- Draft content outside an authorized preview workflow.
-- Server-side authorization decisions.
+`MadnessKitchen.Web/wwwroot/js/portions.mjs` enhances SSR ingredient markup for
+yield adjustment, scaled quantities, and ingredient checks. Public pages expose
+only the ingredient projection. Saved drafts use the same widget after server
+authorization. The module receives lossless decimal strings, contains no secrets,
+and makes no data requests. A small standard Blazor initializer handles enhanced
+navigation. C# remains the calculation/validation reference, with automated parity
+checks for the browser's exact decimal implementation.
 
 ### 4.4 Dependencies
 
 Allowed project references:
 
 - `MadnessKitchen.Web` → `MadnessKitchen.Core`
-- `MadnessKitchen.Web` → `MadnessKitchen.Web.Client`
-- `MadnessKitchen.Web.Client` → `MadnessKitchen.Core`
 - Test projects → relevant production projects
 
-The Core project does not reference either Web project.
-
-Client and Core assemblies may be delivered to visitors' browsers.
-Their contents must be treated as public.
+The Core project does not reference Web. Neither project's .NET assemblies are
+delivered to visitors. All browser assets and DOM data must still be treated as public.
 
 ## 5. Rendering and interactivity
 
 ### 5.1 Public content
 
-Provisionally authorized approach (ADR-0004):
+Accepted approach (ADR-0004):
 
 - Render public recipe content on the server.
 - Return meaningful recipe HTML in the initial response.
@@ -194,23 +184,23 @@ Search engines and assistive technology must receive useful semantic content.
 
 ### 5.2 Public yield adjustment
 
-Provisionally authorized approach (ADR-0004):
+Accepted approach (ADR-0004):
 
-Use an Interactive WebAssembly component for the yield selector,
-ingredient quantities, and ingredient checkboxes.
+Use static SSR ingredients with a small local JavaScript widget for the yield
+selector, ingredient quantities, and checkboxes, including authorized saved previews.
 
 Reasons:
 
 - Quantity changes can execute in the browser.
 - Repeated adjustments do not require a server round trip.
-- The interaction remains implemented in C#.
-- Calculation logic can be tested independently.
+- Controls do not wait for a browser .NET runtime.
+- Exact decimal calculation is checked against C# independently of the UI.
 
 Trade-offs:
 
-- The browser downloads the required runtime and assemblies.
-- Interactive controls have an initialization period.
-- Server rendering and client initialization must produce consistent content.
+- A bounded JavaScript decimal implementation must stay consistent with C#.
+- Controls require a successfully loaded module and BigInt-capable browser.
+- Server rendering and enhancement must preserve localized content and print state.
 
 During initialization:
 
@@ -218,12 +208,13 @@ During initialization:
 - Do not expose enabled-looking controls that cannot operate.
 - Preserve the displayed yield and checkbox state during activation.
 
-Verify the exact component and project configuration against the selected
-framework version before implementation.
+The measured Release module is 2,253 bytes Brotli-compressed. Two cold Slow 4G /
+4× CPU samples reached usable controls at about 1.6 seconds. See
+[SSR validation](ssr-portion-validation.md) for conditions, behavior checks, and limits.
 
 ### 5.3 Administration
 
-Provisionally authorized approach (ADR-0004):
+Accepted approach (ADR-0004):
 
 Use Interactive Server components for the recipe editor.
 
@@ -597,9 +588,9 @@ additional modules or importing the full collection.
 
 ## 18. First-workflow decisions authorized by the implementation brief
 
-- [x] Provisionally authorize public browser-side yield adjustment (ADR-0004).
-- [x] Provisionally authorize interactive server-side administration (ADR-0004).
-- [x] Authorize and implement the three-project production structure.
+- [x] Accept SSR with a small local decimal-safe portion widget (ADR-0004, explicit 2026-12-29 amendment).
+- [x] Retain interactive server-side administration and static Identity pages.
+- [x] Replace the original three-project structure with Core/Web and static browser assets.
 - [x] Pin .NET SDK 10.0.405, Microsoft packages 10.0.16, and compatible Npgsql provider 10.0.3.
 - [x] Implement the authorized ADR-0005 policy.
 - [x] Servings adjustment; other yield units remain fixed.

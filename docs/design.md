@@ -682,7 +682,7 @@ publish → edit a new draft while the published revision remains unchanged.
 - Exact colour palette.
 - Font families and hosting.
 - Publication in either EN or FR-CA is authorized.
-- Public controls run in the browser under provisionally authorized ADR-0004.
+- Public controls use the small local widget over Blazor SSR under accepted ADR-0004.
 - Display rounding and unit-conversion rules.
 - Whether selected yield persists between visits.
 - Image dimensions and cropping conventions.

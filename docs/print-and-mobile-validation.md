@@ -1,5 +1,10 @@
 # Print and mobile validation
 
+Historical record of the original WebAssembly implementation and its optimization.
+The current SSR/widget rendering, PDF recheck, and about 1.6-second mobile startup
+measurements are documented in [SSR portion validation](ssr-portion-validation.md).
+ADR-0004 is now accepted for that explicitly selected alternative.
+
 Validated locally on 2026-12-29 with Edge 159.0.4402.55 on Windows,
 the pinned .NET 10 toolchain, and Docker PostgreSQL. This closes the earlier
 unverified print-output and emulated mobile checks. It does not establish

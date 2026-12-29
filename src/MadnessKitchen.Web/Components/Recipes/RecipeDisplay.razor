@@ -37,10 +37,7 @@
     </header>
     <section class="equipment"><h2>@T("Before you begin", "Avant de commencer")</h2><p class="preserve-lines">@Recipe.Equipment</p></section>
     <div class="recipe-columns">
-        @if (Preview)
-        { <Ingredients Data="Recipe.Ingredients" @rendermode="InteractiveServer" /> }
-        else
-        { <Ingredients Data="Recipe.Ingredients" @rendermode="InteractiveWebAssembly" /> }
+        <Ingredients Data="Recipe.Ingredients" />
         <section class="instructions"><p class="eyebrow">@T("STEP BY STEP", "ÉTAPE PAR ÉTAPE")</p><h2>@T("Let's cook", "En cuisine")</h2>
             <ol>@foreach (var step in Recipe.Instructions) { <li><p>@step</p></li> }</ol>
             <section class="recipe-note"><h3>@T("Ingredients & allergen checks", "Ingrédients et allergènes")</h3><p class="preserve-lines">@Recipe.AllergenChecks</p></section>

@@ -1,7 +1,6 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/MadnessKitchen.Core/MadnessKitchen.Core.csproj" />
-    <Project Path="src/MadnessKitchen.Web.Client/MadnessKitchen.Web.Client.csproj" />
     <Project Path="src/MadnessKitchen.Web/MadnessKitchen.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
