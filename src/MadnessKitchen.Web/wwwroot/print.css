@@ -1,0 +1,62 @@
+@page {
+    margin: 15mm;
+}
+
+@media print {
+    :root {
+        background: white;
+        color: black;
+        font-size: 11pt;
+    }
+
+    body { line-height: 1.35; }
+
+    .no-print, .site-header, .site-footer, #blazor-error-ui,
+    #components-reconnect-modal, .ingredient-list input,
+    .ingredients > .eyebrow, .instructions > .eyebrow {
+        display: none !important;
+    }
+
+    .site-main {
+        max-width: none;
+        min-height: 0;
+        padding: 0;
+    }
+
+    .recipe-columns { display: block; }
+    .recipe-heading { margin: 0 0 10pt; }
+    .recipe-heading h1 { font-size: 24pt; max-width: none; margin: 5pt 0 8pt; }
+    .recipe-heading .eyebrow { margin: 0 0 4pt; }
+    p { margin: 4pt 0 8pt; }
+    .lede { font-size: 11pt; max-width: none; color: black; }
+
+    .quick-facts { margin: 10pt 0; padding: 7pt 0; gap: 8pt 18pt; }
+    .quick-facts > div { flex-basis: auto; }
+    .quick-facts dt { font-size: 8pt; color: black; }
+    .quick-facts dd { font-size: 10pt; }
+
+    .equipment { margin: 10pt 0; break-inside: avoid; }
+    .equipment h2, .ingredients h2, .instructions h2 { font-size: 16pt; margin: 10pt 0 5pt; }
+    h3, .recipe-note h3 { font-size: 12pt; margin: 8pt 0 4pt; }
+    h2, h3 { break-after: avoid; }
+
+    .ingredients { border: 0; padding: 0; background: none; }
+    .selected-yield { margin: 4pt 0 8pt; }
+    .batch-note { padding: 5pt 8pt; margin: 5pt 0 8pt; background: none; color: black; font-size: 10pt; }
+    .ingredient-list { margin: 0 0 8pt; }
+    .ingredient-list li { padding: 4pt 0; break-inside: avoid; }
+    .ingredient-list label { font-size: 11pt; line-height: 1.35; }
+    .ingredient-list .checked span { text-decoration: none; color: black; }
+
+    .instructions ol { margin: 6pt 0; padding-left: 18pt; }
+    .instructions li { margin: 0 0 8pt; padding-left: 4pt; break-inside: avoid; }
+    .instructions li::marker { font-size: 12pt; color: black; }
+    .instructions li p { margin: 0; }
+    .recipe-note { border-top: 1px solid #aaa; padding-top: 6pt; margin-top: 10pt; break-inside: avoid; }
+    .recipe-note p { margin-bottom: 4pt; }
+
+    .notice { padding: 6pt 8pt; margin: 8pt 0; border: 1px solid #777; background: none; color: black; font-size: 10pt; }
+    .draft-preview { font-weight: 600; }
+    .panel { box-shadow: none; }
+    .print-source { display: block; margin: 12pt 0 0; font-size: 8pt; color: black; overflow-wrap: anywhere; }
+}

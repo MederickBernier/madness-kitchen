@@ -10,7 +10,7 @@
 </SectionContent>
 <article class="recipe" lang="@Recipe.Locale">
     <a class="back-link no-print" href="/@Recipe.Locale/recipes">← @T("All recipes", "Toutes les recettes")</a>
-    @if (Preview) { <div class="notice no-print"><strong>Saved draft preview · Revision @Recipe.Revision</strong> · Changes here are not published. <a href="/admin/recipes/@Recipe.Id">Return to editor</a></div> }
+    @if (Preview) { <div class="notice draft-preview"><strong>Saved draft preview · Revision @Recipe.Revision</strong> · Changes here are not published. <a class="no-print" href="/admin/recipes/@Recipe.Id">Return to editor</a></div> }
     <header class="recipe-heading">
         <p class="eyebrow">MADNESS KITCHEN / @Recipe.Cuisine</p>
         <h1>@Recipe.Title</h1>

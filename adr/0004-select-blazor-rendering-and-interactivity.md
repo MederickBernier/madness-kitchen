@@ -238,4 +238,6 @@ This decision does not select:
 - `../docs/development-and-delivery.md`
 ## Implementation checkpoint
 
-The three-project mixed-rendering application has been implemented. Initial HTML, local public scaling, selection preservation, locale formatting, authorized preview, and server administration are covered by HTTP, integration, and browser checks. See [the implementation record](../docs/implementation-milestone.md). Keep this ADR provisional until the remaining mobile startup-cost and print-output validation is reviewed; implementation authorization alone does not satisfy its acceptance condition.
+The three-project mixed-rendering application has been implemented. Initial HTML, local public scaling, selection preservation, locale formatting, authorized preview, and server administration are covered by HTTP, integration, and browser checks. See [the implementation record](../docs/implementation-milestone.md).
+
+[Print and mobile validation](../docs/print-and-mobile-validation.md) now records visually reviewed native PDFs, responsive and keyboard checks, and a published Release startup measurement. On the sampled cold Slow 4G / 4× CPU profile, reading painted around 1.35 s and controls activated at 19.51 s, with about 2.3 MB transferred. The remaining decision is whether that interaction delay meets the product's startup budget. Keep this ADR provisional until that cost is explicitly reviewed; successful functional validation alone does not silently accept it. Physical mobile devices and other browser engines remain additional coverage.

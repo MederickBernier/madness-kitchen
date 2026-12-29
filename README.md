@@ -62,6 +62,12 @@ PostgreSQL integration/HTTP tests require `KITCHEN_TEST_CONNECTION`. They explic
 
 `--no-build` assumes the preceding build succeeded after the last code change. Package restore may need network access. In a restricted agent sandbox, restore, the WebAssembly build task host, Docker, and local socket tests required execution outside the sandbox; this is an environment limitation, not an alternative application setup.
 
+See [print and mobile validation](docs/print-and-mobile-validation.md) for the
+verified PDF cases, responsive checks, and commands to measure a published
+Release bundle. On the sampled Slow 4G connection with 4× CPU slowdown,
+reading began around 1.35 seconds and ingredient controls activated at 19.51
+seconds. That cold-start cost remains a product decision under ADR-0004.
+
 ## Review the workflow
 
 1. Sign in and create a recipe draft.
