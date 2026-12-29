@@ -6,5 +6,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/MadnessKitchen.Core.Tests/MadnessKitchen.Core.Tests.csproj" />
+    <Project Path="tests/MadnessKitchen.Web.Tests/MadnessKitchen.Web.Tests.csproj" />
   </Folder>
 </Solution>
