@@ -69,3 +69,20 @@ Print CSS uses the current selected yield and ingredient DOM; exact-yield format
 ADR-0004 remains provisionally authorized until mobile download/startup cost and the remaining rendering checks are reviewed. This checkpoint does not establish WCAG conformance or production readiness. Hosting, durable authentication-key configuration, production recovery/access revocation tooling, deployment, backups/restore rehearsal, media, richer discovery, and review of real source recipes remain future bounded work. No external deployment, source publication, push, or merge is authorized or performed.
 
 Next bounded step: review the working editor and cooking page, complete the remaining rendering/accessibility measurements, then select a small real-source editorial batch. Broader discovery and media can follow independently.
+
+## Docker Desktop startup follow-up
+
+The Docker-backed development path is now explicit in `scripts/Start-Development.ps1`.
+It loads the ignored local credentials, starts and waits for the Compose database,
+then restores/builds and launches the host application. `-NoBuild` reuses a successful
+build. The application and test database connections use `127.0.0.1:54329`, and the
+local helper supplies the same password to Compose and .NET, overriding a stale
+shell value. Startup and test-database helpers resolve paths from the repository
+rather than the caller's working directory. Migrations and data setup stay explicit.
+
+Verified both startup modes and the test-database helper from another working
+directory. The container was healthy, the recipe index returned HTTP 200, and
+PostgreSQL activity inside the container showed the application's connection.
+The existing four recipes and two applied migrations were preserved. The rebuilt
+solution passed all 23 tests, formatting verification, and the EF model/migration
+consistency check. No separately installed PostgreSQL server is required.

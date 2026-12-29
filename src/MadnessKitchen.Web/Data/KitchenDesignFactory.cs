@@ -8,7 +8,7 @@ public sealed class KitchenDesignFactory : IDesignTimeDbContextFactory<KitchenDb
     public KitchenDb CreateDbContext(string[] args)
     {
         var connection = Environment.GetEnvironmentVariable("ConnectionStrings__Kitchen") ??
-            "Host=localhost;Port=54329;Database=madness_kitchen_dev;Username=madness";
+            "Host=127.0.0.1;Port=54329;Database=madness_kitchen_dev;Username=madness";
         return new(new DbContextOptionsBuilder<KitchenDb>().UseNpgsql(connection).Options);
     }
 }

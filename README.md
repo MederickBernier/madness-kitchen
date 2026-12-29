@@ -8,6 +8,19 @@ The initial application is for local review. The included recipes are illustrati
 
 Install .NET SDK **10.0.405** and Docker Desktop with the Linux engine running. Commands below run from the repository root. Ports **54329** (database) and **5150** (app) are loopback-only.
 
+PostgreSQL runs in the `madness-kitchen-db-1` Docker container, with data retained in the `madness-kitchen_postgres-data` volume. The application runs on the host through the .NET CLI and connects to `127.0.0.1:54329`, which Docker forwards to PostgreSQL's container port `5432`. A separate PostgreSQL installation is unnecessary.
+
+For an already initialized checkout, start development with the command below.
+Stop an existing app instance with Ctrl+C in its terminal before starting again.
+
+```powershell
+./scripts/Start-Development.ps1
+# After a successful build, skip rebuilding on a subsequent start:
+./scripts/Start-Development.ps1 -NoBuild
+```
+
+The startup script loads local credentials, starts the Compose database, waits for its health check, restores/builds the solution, and launches the app. It resolves repository paths from the script location, so it also works when invoked from another directory. Migrations, sample data, and administrator provisioning remain explicit setup steps below.
+
 ```powershell
 # Creates an ignored .env with a random database password if missing.
 # Sets Development and the development/test connection strings in this shell.
@@ -32,7 +45,7 @@ Open [the recipe index](http://localhost:5150/en/recipes) or [administrator sign
 
 Rerunning the seed adds only missing fixture identities and preserves existing edits. Seed is refused outside Development. The fixtures include bilingual beans, an English-only grouped recipe with a newer draft, and a fixed-volume infusion with long waiting time. No default administrator is shipped.
 
-For another shell, supply `ASPNETCORE_ENVIRONMENT=Development` and `ConnectionStrings__Kitchen` securely. The connection string must target your local Compose service, database `madness_kitchen_dev`, user `madness`, port `54329`, with the password in your ignored `.env`. Keep the password out of browser configuration and tracked settings.
+For another shell, supply `ASPNETCORE_ENVIRONMENT=Development` and `ConnectionStrings__Kitchen` securely. The connection string must target the Compose service at `127.0.0.1:54329`, database `madness_kitchen_dev`, user `madness`, with the password in your ignored `.env`. The PowerShell environment helper also sets `POSTGRES_PASSWORD` to that same value so an older shell variable cannot configure a different Compose password. Keep the password out of browser configuration and tracked settings.
 
 ## Verify
 

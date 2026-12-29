@@ -10,7 +10,10 @@ $taskPasswordLine = Get-Content -LiteralPath $taskEnvFile | Where-Object { $_.St
 if (-not $taskPasswordLine) { throw 'The ignored .env file needs POSTGRES_PASSWORD.' }
 $taskPassword = $taskPasswordLine.Substring('POSTGRES_PASSWORD='.Length)
 if ($taskPassword.Contains(';') -or $taskPassword.Contains('"') -or $taskPassword.Contains("'")) { throw 'For this local helper use a generated alphanumeric database password.' }
-$env:ConnectionStrings__Kitchen = "Host=localhost;Port=54329;Database=madness_kitchen_dev;Username=madness;Password=$taskPassword"
-$env:KITCHEN_TEST_CONNECTION = "Host=localhost;Port=54329;Database=madness_kitchen_test;Username=madness;Password=$taskPassword"
+# Compose gives shell variables precedence over .env. Keep the container and
+# application on the same ignored local password even in an existing shell.
+$env:POSTGRES_PASSWORD = $taskPassword
+$env:ConnectionStrings__Kitchen = "Host=127.0.0.1;Port=54329;Database=madness_kitchen_dev;Username=madness;Password=$taskPassword"
+$env:KITCHEN_TEST_CONNECTION = "Host=127.0.0.1;Port=54329;Database=madness_kitchen_test;Username=madness;Password=$taskPassword"
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 Remove-Variable taskPassword, taskPasswordLine

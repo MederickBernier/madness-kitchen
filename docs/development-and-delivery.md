@@ -145,6 +145,17 @@ Pin a deliberate image version rather than using an unrestricted `latest` tag.
 
 Docker Compose manages local PostgreSQL.
 
+Implemented local startup: `scripts/Start-Development.ps1` loads the ignored
+`.env` credentials, starts the Compose `db` service, waits for its health check,
+then restores/builds and starts the host application. `-NoBuild` skips restore
+and build after a successful build. Both the app and integration tests connect
+to Docker's IPv4 loopback mapping at `127.0.0.1:54329`; no separate PostgreSQL
+installation is required. Script paths are resolved against the repository,
+including when invoked from another working directory.
+
+The local environment helper supplies the same password to Compose and .NET.
+Database migrations, seeding, and administrator provisioning are still explicit.
+
 Containerizing the application itself is optional for local development.
 
 A production container image may be introduced once the hosting target
