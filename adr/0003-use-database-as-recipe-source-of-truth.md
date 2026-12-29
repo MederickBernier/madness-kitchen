@@ -147,7 +147,7 @@ identity, version conflicts, and failure recovery before implementation.
 ## Related documents
 
 - `0002-use-postgresql-and-ef-core.md`
-- `../inventory-and-format.md`
-- `../recipe-model.md`
-- `../editorial-workflow.md`
-- `../development-and-delivery.md`
+- `../docs/inventory-and-format.md`
+- `../docs/recipe-model.md`
+- `../docs/editorial-workflow.md`
+- `../docs/development-and-delivery.md`

@@ -1,12 +1,14 @@
 # Madness Kitchen — Recipe Model v0.1
 
-- Status: Draft for review
+Implementation status: first-workflow revision and translation rules are authorized and implemented. See the [first-workflow implementation record](implementation-milestone.md) for the structured JSON snapshot mapping, relational constraints, and deferred media/cooking-test capabilities. This document is not a claim that every proposed record type has a UI.
+
+- Status: First-workflow policy accepted; broader model draft
 - Scope: Recipe identity, revisions, translations, ingredients, and yield
 - Related documents:
   - `inventory-and-format.md`
   - `mvp-scope.md`
   - `architecture.md`
-  - `editorial-workflow.md` — planned
+  - `editorial-workflow.md`
 
 ## 1. Purpose
 
@@ -28,9 +30,9 @@ Exact table names, EF Core mappings, indexes, and C# types will follow during im
 
 ## 2. Decision status
 
-The following model is proposed.
+The revision/translation policy in this model was authorized for implementation by the first-workflow brief and ADR-0005.
 
-Important choices requiring approval:
+Authorized first-workflow choices:
 
 - A revision contains shared recipe data and its translations.
 - Publishing selects one complete revision.
@@ -41,8 +43,7 @@ Important choices requiring approval:
 - Published content revisions are immutable.
 - Public slugs are localized and retain redirect history.
 
-These proposals resolve several open questions from the architecture document.
-They are not confirmed merely by appearing here.
+Authorization comes from the implementation brief. The exact initial database mapping and remaining limitations are recorded in implementation-milestone.md.
 
 ## 3. Model overview
 
@@ -243,7 +244,7 @@ A translation must be reviewed against the current draft before publication.
 
 ### 6.6 Publication policy
 
-Proposed initial policy:
+Authorized initial policy:
 
 - Publish one coherent revision.
 - Include only complete, reviewed translations.
@@ -254,7 +255,7 @@ If a new revision lacks a previously available translation, publishing must
 warn the administrator that the language will no longer be publicly available
 for that recipe.
 
-This policy requires approval before implementation.
+This policy is authorized by the implementation brief and implemented under ADR-0005.
 
 ## 7. Yield
 
@@ -275,7 +276,7 @@ The base yield quantity must be greater than zero for publication.
 
 ### 7.2 Initial scaling scope
 
-Proposed MVP behaviour:
+Authorized first-workflow behaviour:
 
 - Servings support interactive adjustment.
 - Other yield types may be stored and displayed as fixed yields.
@@ -431,8 +432,7 @@ Examples:
 | cup | Cup |
 | item | Counted item |
 
-The exact supported list and household measurement definitions must be
-approved before seeding unit data.
+The initial unit codes above are supported. Teaspoon = 5 ml, tablespoon = 15 ml, cup = 250 ml. No conversions are performed; source measures must be reviewed before entry.
 
 ### 10.2 Localized display
 
@@ -502,8 +502,7 @@ More advanced scaling formulas are outside the MVP.
 - Avoid presenting a small positive quantity as zero.
 - Keep formatting deterministic.
 
-The detailed rounding and fraction-display policy will be specified
-alongside implementation examples.
+Implemented display policy: two decimal places, midpoint away from zero, localized formatting. Positive values below display precision show < 0.01 (localized). Software quantity/yield input bounds are documented in implementation-milestone.md. Fraction typography is deferred.
 
 ## 12. Instructions
 
@@ -701,7 +700,7 @@ Example routes:
 - `/en/recipes/boller-i-karry`
 - `/fr-CA/recipes/boller-i-karry`
 
-The route convention is proposed and may be adjusted before implementation.
+Implemented routes use /{locale}/recipes/{slug}; slugs are lowercase ASCII and unique per locale. Historical slugs remain reserved and redirect only while the current translation is public.
 
 ### 20.2 Slug uniqueness
 
@@ -773,19 +772,19 @@ the administrator reviewed.
 19. Slug changes do not silently break historical recipe identity.
 20. Media deletion cannot break retained content references.
 
-## 24. Decisions to approve
+## 24. Authorized and implemented first-workflow decisions
 
-- [ ] Revision snapshot includes shared data and translations.
-- [ ] Publication selects one complete revision.
-- [ ] Only complete, reviewed translations are included in publication.
-- [ ] Missing translations are permitted under the launch language policy.
-- [ ] At most one active draft exists per recipe.
-- [ ] Published revisions are immutable.
-- [ ] Initial interactive scaling supports servings.
-- [ ] Ingredient lines can use localized names without a global catalog.
-- [ ] Unit definitions are controlled and explicit.
-- [ ] Localized slugs retain redirect history.
-- [ ] Cooking validation records remain separate from editorial approval.
+- [x] Revision snapshot includes shared data and translations.
+- [x] Publication selects one complete revision.
+- [x] Only complete, reviewed translations are included in publication.
+- [x] Missing translations are permitted under the launch language policy.
+- [x] At most one active draft exists per recipe.
+- [x] Published revisions are immutable.
+- [x] Initial interactive scaling supports servings.
+- [x] Ingredient lines can use localized names without a global catalog.
+- [x] Unit definitions are controlled and explicit.
+- [x] Localized slugs retain redirect history.
+- [x] Cooking validation remains independent of editorial approval; evidence entry is deferred.
 
 ## 25. Model validation examples
 

@@ -1,6 +1,6 @@
 # ADR-0004 — Select Blazor Rendering and Interactivity
 
-- Status: Proposed
+- Status: Provisionally authorized for implementation (first-workflow brief, 2026-12-29)
 - Date: 2026-12-20
 - Scope: Public rendering, ingredient scaling, and administrative interaction
 
@@ -27,7 +27,7 @@ initialize or if those features fail.
 The rendering approach should preserve C# implementation while keeping
 public interactions responsive and administration manageable.
 
-## Proposed decision
+## Provisionally authorized decision
 
 Use:
 
@@ -233,6 +233,9 @@ This decision does not select:
 ## Related documents
 
 - `0001-use-aspnet-core-and-blazor.md`
-- `../architecture.md`
-- `../design.md`
-- `../development-and-delivery.md`
+- `../docs/architecture.md`
+- `../docs/design.md`
+- `../docs/development-and-delivery.md`
+## Implementation checkpoint
+
+The three-project mixed-rendering application has been implemented. Initial HTML, local public scaling, selection preservation, locale formatting, authorized preview, and server administration are covered by HTTP, integration, and browser checks. See [the implementation record](../docs/implementation-milestone.md). Keep this ADR provisional until the remaining mobile startup-cost and print-output validation is reviewed; implementation authorization alone does not satisfy its acceptance condition.

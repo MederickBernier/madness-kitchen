@@ -1,6 +1,8 @@
 # Madness Kitchen — Editorial Workflow v0.1
 
-- Status: Draft for review
+Implementation status: draft save, translation review, authorized preview, combined approval/publication, stale-version checks, and unpublishing are implemented. See the [first-workflow implementation record](implementation-milestone.md). Cooking-test records, restoration, and draft deletion remain outside this checkpoint.
+
+- Status: First workflow accepted and implemented; extended editorial features draft
 - Scope: Draft editing, translation review, preview, publication, and unpublishing
 - Related documents:
   - `inventory-and-format.md`
@@ -26,7 +28,7 @@ for the first release.
 
 ## 2. Decision status
 
-This document proposes:
+The implementation brief authorizes:
 
 - One active draft per recipe.
 - Editable drafts and immutable published revisions.
@@ -37,7 +39,7 @@ This document proposes:
 - Optimistic concurrency for saving and publication.
 - Explicit saving rather than automatic saving in the MVP.
 
-These proposals require approval alongside the related recipe-model decisions.
+These first-workflow decisions were explicitly authorized by the implementation brief. ADR-0005 records acceptance.
 
 ## 3. Independent state dimensions
 
@@ -391,7 +393,7 @@ new publication.
 
 ## 14. Language publication policy
 
-Proposed initial policy:
+Authorized and implemented initial policy:
 
 - Publication selects one coherent revision.
 - Eligible translations within that revision become public together.
@@ -406,7 +408,7 @@ If a previously available translation is omitted:
 - Preserve its historical content.
 - Do not expose it as current published content.
 
-This policy requires approval.
+This policy was authorized in the implementation brief and is implemented.
 
 ## 15. Unpublishing
 
@@ -666,17 +668,17 @@ Expected:
 - Historical URLs do not expose the recipe.
 - Revisions and editorial evidence remain available internally.
 
-## 25. Decisions to approve
+## 25. Authorized first-workflow decisions
 
-- [ ] One active draft per recipe.
-- [ ] Explicit saving in the MVP.
-- [ ] Approval tied to an exact draft version.
-- [ ] Content edits invalidate approval.
-- [ ] Publication selects one coherent multilingual revision.
-- [ ] Only complete, reviewed translations become public.
-- [ ] Removal of a published language requires explicit confirmation.
-- [ ] Previously published revisions are retained.
-- [ ] Unpublishing preserves recipe history.
-- [ ] Stale saves and publication attempts are rejected.
-- [ ] Same administrator may edit, approve, and publish.
-- [ ] Direct rollback UI is deferred.
+- [x] One active draft per recipe.
+- [x] Explicit saving in the MVP.
+- [x] Approval tied to an exact draft version.
+- [x] Content edits invalidate approval.
+- [x] Publication selects one coherent multilingual revision.
+- [x] Only complete, reviewed translations become public.
+- [x] Removal of a published language requires explicit confirmation.
+- [x] Previously published revisions are retained.
+- [x] Unpublishing preserves recipe history.
+- [x] Stale saves and publication attempts are rejected.
+- [x] Same administrator may edit, approve, and publish.
+- [x] Direct rollback UI is deferred.

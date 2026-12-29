@@ -1,6 +1,6 @@
 # ADR-0005 — Model Recipe Revisions and Translations
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-20
 - Scope: Recipe identity, content revisions, and multilingual publication
 
@@ -22,7 +22,7 @@ Editing one language or shared content can make another translation outdated.
 
 The initial workflow must remain manageable for one administrator.
 
-## Proposed decision
+## Decision
 
 Use:
 
@@ -277,6 +277,9 @@ This decision does not finalize:
 ## Related documents
 
 - `0003-use-database-as-recipe-source-of-truth.md`
-- `../recipe-model.md`
-- `../editorial-workflow.md`
-- `../mvp-scope.md`
+- `../docs/recipe-model.md`
+- `../docs/editorial-workflow.md`
+- `../docs/mvp-scope.md`
+## Authorization and validation
+
+The first-workflow implementation brief explicitly authorizes this policy (2026-12-29). PostgreSQL integration tests validate one active draft, immutable snapshots, one publication pointer, translation-review invalidation, explicit language removal, retained history, and stale-operation rejection. See [the implementation record](../docs/implementation-milestone.md). Revision retention duration and restoration UI remain deferred.

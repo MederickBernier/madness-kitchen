@@ -133,6 +133,6 @@ replacement of the persistence approach.
 ## Related documents
 
 - `0001-use-aspnet-core-and-blazor.md`
-- `../architecture.md`
-- `../recipe-model.md`
-- `../development-and-delivery.md`
+- `../docs/architecture.md`
+- `../docs/recipe-model.md`
+- `../docs/development-and-delivery.md`

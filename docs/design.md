@@ -1,6 +1,8 @@
 # Madness Kitchen — Design Direction v0.1
 
-- Status: Proposed baseline
+First-workflow design is implemented with standard Blazor components, custom CSS, system fonts, deliberate text-led cards, and localized public recipe controls. Publication in either language and browser-side public scaling are authorized by the brief; servings are adjustable initially. Full release design and accessibility conformance remain subject to review. See the [first-workflow implementation record](implementation-milestone.md).
+
+- Status: Baseline implemented for the first workflow; release validation pending
 - Scope: Public website and recipe administration
 - Related document: `inventory-and-format.md`
 - Technology direction: ASP.NET Core, Blazor, Entity Framework Core, PostgreSQL
@@ -675,18 +677,18 @@ Validate:
 Create draft → enter ingredients and steps → preview → scale portions →
 publish → edit a new draft while the published revision remains unchanged.
 
-## 16. Open decisions
+## 16. Implementation selections and remaining design choices
 
 - Exact colour palette.
 - Font families and hosting.
-- Initial publishing language policy.
-- Whether public portion controls run in the browser or through server interactivity.
+- Publication in either EN or FR-CA is authorized.
+- Public controls run in the browser under provisionally authorized ADR-0004.
 - Display rounding and unit-conversion rules.
 - Whether selected yield persists between visits.
 - Image dimensions and cropping conventions.
-- Admin component library versus custom components.
+- Standard Blazor components and custom CSS are authorized.
 - Default search ordering.
-- Initial supported yield units.
+- Servings adjust initially; pieces, g, and ml display fixed yields.
 
 These decisions should be resolved through prototypes and implementation planning.
 

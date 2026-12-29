@@ -1,6 +1,8 @@
 # Madness Kitchen — Development and Delivery v0.1
 
-- Status: Draft for review
+Implementation checkpoint: local PostgreSQL, migrations, deterministic illustrative fixtures, controlled administrator provisioning, and tests are implemented. See README.md and the [first-workflow implementation record](implementation-milestone.md). Production hosting, keys, recovery, media, and CI are separate release work.
+
+- Status: Local workflow implemented; production delivery draft
 - Scope: Local development, configuration, testing, deployment, and recovery
 - Related documents:
   - `mvp-scope.md`
@@ -25,7 +27,7 @@ The initial setup should:
 
 This document specifies requirements and proposed conventions.
 
-Exact commands will be added and verified during implementation.
+Actual local commands are maintained in README.md; verified results and remaining operational checks are recorded in implementation-milestone.md.
 
 ## 2. Decision status
 
@@ -37,7 +39,7 @@ Exact commands will be added and verified during implementation.
 - Administrator authentication through ASP.NET Core Identity.
 - One application deployment initially.
 
-### Proposed conventions
+### Authorized first-workflow conventions (CI and release operations remain proposed)
 
 - Pin the .NET SDK through `global.json`.
 - Centralize package versions.
@@ -49,10 +51,10 @@ Exact commands will be added and verified during implementation.
 - Keep production data outside Git.
 - Perform a restore test before public launch.
 
-### Decisions still open
+### Implementation selections and remaining release choices
 
-- Exact SDK and package versions.
-- PostgreSQL major version.
+- Exact SDK and package versions: pinned in global.json, Directory.Packages.props, dotnet-tools.json, and lock files.
+- PostgreSQL major version: 17, local image 17.12.
 - Hosting provider.
 - Production media storage.
 - Backup storage provider.
@@ -289,7 +291,7 @@ Possible implementation:
 
 - A server-side command that creates or promotes an identified account.
 
-The exact mechanism will be selected during implementation.
+Implemented mechanism: explicit --provision-admin command through Identity APIs, hidden console password or a secret environment variable, and no default credentials. Reruns do not reset passwords or silently promote existing nonadministrators.
 
 ### 9.2 Requirements
 
@@ -653,16 +655,16 @@ Then implement the first complete recipe workflow.
 
 Do not require full production automation before validating that workflow.
 
-## 23. Decisions to approve
+## 23. First-workflow decisions and remaining release decisions
 
-- [ ] Exact .NET SDK version.
-- [ ] Compatible EF Core and PostgreSQL provider versions.
-- [ ] PostgreSQL major version.
-- [ ] Docker Compose for local PostgreSQL.
-- [ ] Application startup through the .NET CLI during development.
-- [ ] Central package-version management.
-- [ ] Explicit migration execution.
-- [ ] Initial administrator bootstrap mechanism.
+- [x] .NET SDK 10.0.405 (roll-forward disabled).
+- [x] EF Core 10.0.16 and Npgsql provider 10.0.3.
+- [x] PostgreSQL 17 (local and integration image 17.12).
+- [x] Docker Compose for local PostgreSQL.
+- [x] Application startup through the .NET CLI during development.
+- [x] Central package-version management and package lock files.
+- [x] Explicit migration execution.
+- [x] Explicit Identity administrator provisioning command.
 - [ ] GitHub Actions checks.
 - [ ] Production hosting approach.
 - [ ] Production media storage.

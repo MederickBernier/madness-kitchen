@@ -101,6 +101,6 @@ to rewrite the application.
 
 ## Related documents
 
-- `../architecture.md`
-- `../mvp-scope.md`
-- `../design.md`
+- `../docs/architecture.md`
+- `../docs/mvp-scope.md`
+- `../docs/design.md`

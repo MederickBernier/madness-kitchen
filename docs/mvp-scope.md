@@ -1,6 +1,8 @@
 # Madness Kitchen — MVP Scope v0.1
 
-- Status: Draft for review
+Checkpoint: the current implementation brief combines the first recipe workflow with draft isolation, language eligibility, a minimal index, checks, and printing. It does not authorize the entire release scope below. See the [first-workflow implementation record](implementation-milestone.md).
+
+- Status: First workflow authorized; full release scope draft
 - Target: First public release
 - Related documents:
   - `inventory-and-format.md`
@@ -26,10 +28,7 @@ Educational sections and advanced planning tools will be added incrementally.
 
 The capabilities below define the proposed MVP.
 
-Two product decisions require confirmation before this document is approved:
-
-1. Whether both EN and FR-CA are required for each recipe at launch.
-2. Whether portion adjustment initially supports servings only or additional yield types.
+The first-workflow brief confirms publication in either EN or FR-CA and initial servings-only adjustment. The remainder of this document describes the broader proposed public release.
 
 Technical implementation details belong in the architecture and recipe-model documents.
 
@@ -116,7 +115,7 @@ Rules:
 - Reject invalid yield values with clear feedback.
 - Never change the stored recipe through public controls.
 
-Supported yield types remain subject to the decision in Section 11.
+Servings are adjustable initially; other yield types are displayed without adjustment.
 
 ### 4.5 Ingredient checkboxes
 
@@ -167,9 +166,9 @@ Requirements:
 - Missing translations are identified explicitly.
 - The interface never presents untranslated content as a completed translation.
 
-Whether both languages are mandatory for each launch recipe remains open.
+Publication is permitted in either language; complete reviewed translations are published together under ADR-0005.
 
-Publication and translation revision behaviour will be specified in `editorial-workflow.md`.
+Publication and translation behaviour is authorized in ADR-0005 and implemented as recorded in `editorial-workflow.md`.
 
 ## 6. Administration
 
@@ -207,7 +206,7 @@ Keyboard-accessible controls must be available for reordering.
 - Publication requires an explicit action.
 - Cooking validation remains separate from editorial approval.
 
-Revision retention and language-specific publication rules will be defined in `editorial-workflow.md`.
+Revision retention and language-specific publication rules follow `editorial-workflow.md` and ADR-0005.
 
 ### 6.4 Unsaved changes
 
@@ -348,7 +347,7 @@ Proposed default: B.
 
 Reason: translation work should not block publication of otherwise complete recipes.
 
-Status: Proposed; not yet confirmed.
+Status: Confirmed by the first-workflow implementation brief; option B selected.
 
 ### MVP-002 — Initial adjustable yield types
 
@@ -363,7 +362,7 @@ Recipes with other yield types may still be published with a fixed yield.
 
 Reason: validate scaling and display behaviour before introducing additional yield semantics.
 
-Status: Proposed; not yet confirmed.
+Status: Confirmed by the first-workflow implementation brief; option A selected.
 
 ## 12. Implementation milestones
 

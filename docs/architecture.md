@@ -1,14 +1,16 @@
 # Madness Kitchen — Architecture v0.1
 
-- Status: Draft for review
+Implementation status: the first workflow is implemented. The brief authorizes the decisions recorded below; broader media, discovery, and hosting proposals remain deferred. See the [first-workflow implementation record](implementation-milestone.md).
+
+- Status: First workflow authorized; rendering provisional; broader architecture draft
 - Scope: Application boundaries, rendering, persistence, and deployment
 - Related documents:
   - `mvp-scope.md`
   - `design.md`
   - `inventory-and-format.md`
-  - `recipe-model.md` — planned
-  - `editorial-workflow.md` — planned
-  - `development-and-delivery.md` — planned
+  - `recipe-model.md`
+  - `editorial-workflow.md`
+  - `development-and-delivery.md`
 
 ## 1. Purpose
 
@@ -37,21 +39,21 @@ clear responsibilities and a manageable deployment.
 - Draft changes isolated from published content.
 - One application deployment initially.
 
-### Proposed in this document
+### Authorized for the first workflow
 
 - Server-rendered public recipe content.
 - Browser-side execution for public yield adjustment.
 - Interactive server-side administration.
 - Three production projects with feature-oriented organization.
 - Application operations called directly by server components.
-- A local file-storage implementation behind an image-storage boundary.
+- Media storage remains a later proposal; no upload endpoint is enabled.
 
-These proposals require review before scaffolding.
+The implementation brief authorizes the three-project structure and direct application operations. Rendering is provisionally authorized under ADR-0004. Media storage remains deferred.
 
-### Not yet selected
+### Implementation selections and remaining choices
 
-- Exact .NET SDK and package versions.
-- Blazor component library.
+- Exact .NET SDK and package versions: selected and pinned; see the implementation record.
+- Blazor component library: standard components and custom CSS authorized initially.
 - Hosting provider.
 - Production image-storage provider.
 - Initial search implementation details.
@@ -100,8 +102,7 @@ Add infrastructure only when an implemented requirement needs it.
 
     docs/
 
-This is a proposed physical structure, subject to validation through the
-first complete recipe workflow.
+This physical structure was authorized and implemented for the first complete recipe workflow. The solution uses the SDK-native MadnessKitchen.slnx format.
 
 ### 4.1 MadnessKitchen.Core
 
@@ -180,7 +181,7 @@ Their contents must be treated as public.
 
 ### 5.1 Public content
 
-Proposed approach:
+Provisionally authorized approach (ADR-0004):
 
 - Render public recipe content on the server.
 - Return meaningful recipe HTML in the initial response.
@@ -193,7 +194,7 @@ Search engines and assistive technology must receive useful semantic content.
 
 ### 5.2 Public yield adjustment
 
-Proposed approach:
+Provisionally authorized approach (ADR-0004):
 
 Use an Interactive WebAssembly component for the yield selector,
 ingredient quantities, and ingredient checkboxes.
@@ -222,7 +223,7 @@ framework version before implementation.
 
 ### 5.3 Administration
 
-Proposed approach:
+Provisionally authorized approach (ADR-0004):
 
 Use Interactive Server components for the recipe editor.
 
@@ -594,15 +595,15 @@ Review the project boundaries after this checkpoint.
 Refine the architecture based on demonstrated friction before building
 additional modules or importing the full collection.
 
-## 18. Decisions to approve before scaffolding
+## 18. First-workflow decisions authorized by the implementation brief
 
-- [ ] Confirm public browser-side yield adjustment.
-- [ ] Confirm interactive server-side administration.
-- [ ] Confirm the proposed three-project production structure.
-- [ ] Select the .NET SDK and compatible package versions.
-- [ ] Define recipe revisions and translation publication behaviour.
-- [ ] Confirm initial yield types.
-- [ ] Decide whether to use a Blazor component library.
-- [ ] Establish local PostgreSQL and configuration conventions.
+- [x] Provisionally authorize public browser-side yield adjustment (ADR-0004).
+- [x] Provisionally authorize interactive server-side administration (ADR-0004).
+- [x] Authorize and implement the three-project production structure.
+- [x] Pin .NET SDK 10.0.405, Microsoft packages 10.0.16, and compatible Npgsql provider 10.0.3.
+- [x] Implement the authorized ADR-0005 policy.
+- [x] Servings adjustment; other yield units remain fixed.
+- [x] Standard Blazor components and custom CSS.
+- [x] PostgreSQL 17.12 through Docker Compose with ignored local secrets and explicit migrations.
 
 Record approved major choices in short ADRs.
