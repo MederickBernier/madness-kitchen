@@ -98,6 +98,24 @@ public static partial class RecipeRules
 
 public static class QuantityScaling
 {
+    private static readonly NumberFormatInfo FrenchNumbers = NumberFormatInfo.ReadOnly(new NumberFormatInfo
+    {
+        NumberDecimalSeparator = ",",
+        NumberGroupSeparator = "\u00a0"
+    });
+
+    // Only decimal quantities are formatted in the browser. Keep SSR and the
+    // invariant WebAssembly runtime identical without shipping a culture database.
+    public static NumberFormatInfo NumberFormat(string locale) => locale switch
+    {
+        "en" => NumberFormatInfo.InvariantInfo,
+        "fr-CA" => FrenchNumbers,
+        _ => throw new ArgumentOutOfRangeException(nameof(locale))
+    };
+
+    public static bool TryReadYield(string text, string locale, out decimal value) =>
+        decimal.TryParse(text, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, NumberFormat(locale), out value);
+
     // Product input limit, not a claim about supported cooking batch sizes.
     public static bool ValidYield(decimal value, decimal? min = null, decimal? max = null) =>
         value >= 0.000001m && value <= 10000 && (min == null || value >= min) && (max == null || value <= max);
@@ -113,13 +131,13 @@ public static class QuantityScaling
 
     public static string Number(decimal value, string locale)
     {
-        var culture = CultureInfo.GetCultureInfo(locale);
+        var culture = NumberFormat(locale);
         var rounded = decimal.Round(value, 2, MidpointRounding.AwayFromZero);
         return value > 0 && rounded == 0 ? "< " + 0.01m.ToString("0.00", culture) : rounded.ToString("0.##", culture);
     }
 
     public static string YieldNumber(decimal value, string locale) =>
-        value.ToString("0.############################", CultureInfo.GetCultureInfo(locale));
+        value.ToString("0.############################", NumberFormat(locale));
 
     public static string Display(PublicIngredient i, IngredientPanel p, decimal selected)
     {

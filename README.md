@@ -8,6 +8,22 @@ The initial application is for local review. The included recipes are illustrati
 
 Install .NET SDK **10.0.405** and Docker Desktop with the Linux engine running. Commands below run from the repository root. Ports **54329** (database) and **5150** (app) are loopback-only.
 
+Install the matching WebAssembly native build tools from this checkout before
+building or publishing. The SDK's workload manifest selects the runtime
+packs; merely seeing `wasm-tools` in the installed list does not prove the
+matching packs are present.
+
+```powershell
+dotnet workload install wasm-tools --skip-manifest-update --source https://api.nuget.org/v3/index.json
+```
+
+Release explicitly requires native runtime relinking. The validated packs are
+**10.0.16**. The browser uses invariant globalization with explicit EN/fr-CA
+decimal formats; localized recipe text still comes from the server. Adding
+browser dates, currency, collation, or additional locales requires revisiting
+that bounded choice. Server localization and administrator formatting retain
+their normal culture support.
+
 PostgreSQL runs in the `madness-kitchen-db-1` Docker container, with data retained in the `madness-kitchen_postgres-data` volume. The application runs on the host through the .NET CLI and connects to `127.0.0.1:54329`, which Docker forwards to PostgreSQL's container port `5432`. A separate PostgreSQL installation is unnecessary.
 
 For an already initialized checkout, start development with the command below.
@@ -64,9 +80,10 @@ PostgreSQL integration/HTTP tests require `KITCHEN_TEST_CONNECTION`. They explic
 
 See [print and mobile validation](docs/print-and-mobile-validation.md) for the
 verified PDF cases, responsive checks, and commands to measure a published
-Release bundle. On the sampled Slow 4G connection with 4× CPU slowdown,
-reading began around 1.35 seconds and ingredient controls activated at 19.51
-seconds. That cold-start cost remains a product decision under ADR-0004.
+Release bundle. The [startup optimization follow-up](docs/print-and-mobile-validation.md#startup-optimization-follow-up)
+reduced cold transfer from 2.31 MB to 1.58 MB and activation from 19.15 to 14.82
+seconds on Slow 4G with 4× CPU slowdown; content still painted around 1.3 seconds.
+The remaining cold-start cost stays a product decision under ADR-0004.
 
 ## Review the workflow
 

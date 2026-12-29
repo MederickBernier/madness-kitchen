@@ -70,6 +70,15 @@ The published Release bundle transferred about 2.3 MB on the measured cold Slow 
 
 Next bounded step: review the measured mobile startup cost and set an acceptable interaction budget before expanding the public interactive surface. Physical-device/accessibility review and a small real-source editorial batch can follow independently.
 
+The subsequent [startup optimization](print-and-mobile-validation.md#startup-optimization-follow-up)
+retains C# browser-local scaling, adds explicit EN/fr-CA decimal formats, removes
+browser ICU/timezone data, and requires matching WebAssembly native packs for
+Release relinking. A fresh comparison reduced cold transfer by 31.7% and
+activation by 22.6% (19.15 to 14.82 seconds), with content painting around 1.3
+seconds. All 35 tests passed, including 12 added parsing/round-trip cases;
+Core also passed under invariant globalization. Server localization remains
+fully supported. The startup budget and real-device coverage remain open.
+
 ## Docker Desktop startup follow-up
 
 The Docker-backed development path is now explicit in `scripts/Start-Development.ps1`.

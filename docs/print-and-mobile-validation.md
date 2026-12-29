@@ -65,7 +65,7 @@ These are emulation and focused keyboard checks. Real iOS/Android, screen
 readers, cross-browser zoom/text resizing, and full accessibility conformance
 need separate coverage.
 
-## Mobile startup measurement
+## Original mobile startup measurement
 
 Published a trimmed **Release** bundle and served it locally on port 5151 with
 `Development` hosting settings and Docker PostgreSQL. This measures published
@@ -130,3 +130,87 @@ PostgreSQL/HTTP), using isolated schemas on Docker PostgreSQL.
 References: [Edge network tools](https://learn.microsoft.com/en-us/microsoft-edge/devtools/network/),
 [device emulation](https://learn.microsoft.com/en-us/microsoft-edge/devtools-guide-chromium/device-mode),
 [ASP.NET Core static assets](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files?view=aspnetcore-10.0).
+
+## Startup optimization follow-up
+
+The subsequent optimization task authorized reducing the public widget's
+startup cost within the existing C# / Interactive WebAssembly approach.
+Server rendering, browser-local calculation, and Interactive Server
+administration are retained. No application dependency version changed.
+
+The installed workload manifest selected 10.0.16, but native packs were only
+10.0.11. Consequently, the SDK considered the native toolchain unavailable
+and earlier publishes used the larger stock runtime. Installing `wasm-tools`
+with the existing manifest supplied the matching 10.0.16 packs. On this Windows
+machine the installer also reconciled shared Visual Studio workload packs.
+Release now explicitly sets `WasmBuildNative=true` and removes timezone data.
+See the README prerequisite command; Release publishing takes longer than an
+ordinary managed-only build.
+
+Native relinking alone reduced the runtime by only about 100 KB. The larger
+gain comes from invariant globalization in the browser, using shared explicit
+English/French Canadian decimal formats. `NumberFormatInfo` providers are
+read-only, use dot/comma respectively, and preserve the existing decimal
+arithmetic, precision, rounding, signs, and rejection of grouped input.
+SSR, authorized preview, and the browser use the same providers. Recipe text
+and UI strings continue to use their explicit locale. Server culture transfer
+is disabled through `Components:UseCultureFromServer=false`; the invariant
+browser runtime does not create named cultures. The server still has full
+localization support.
+
+This is limited to the current numeric ingredient widget. Browser date,
+currency, text-collation APIs, or additional locales require a deliberate
+review of the formatting contract or restoring ICU. A separate experiment
+with full managed trimming and size-oriented native linking saved only about
+9 KB beyond basic relinking and was not retained.
+
+Compared the unchanged previous publish at port 5151 with the final publish
+at 5152, on the same Edge installation and 390 × 844 emulation. Cache was
+disabled; all samples used Slow 4G and 4× CPU slowdown, confirmed in each trace.
+Builds and workload installation had completed before the timed samples.
+
+| Measurement | Unchanged baseline | Optimized first request | Optimized repeat |
+| --- | --- | --- | --- |
+| Encoded transfer including overhead | 2,308,188 B | 1,576,353 B | 1,576,084 B |
+| First / largest contentful paint | 1.336 s | 2.359 s | 1.326 s |
+| First interactive ingredient render | 19.149 s | 16.088 s | 14.820 s |
+| HTTP responses | 46 × 200 | 45 × 200 | 45 × 200 |
+| Cached responses | 0 | 0 | 0 |
+| Layout-shift events | 0 | 0 | 0 |
+
+The optimized first request includes server startup/JIT overhead; the repeat
+still downloads every asset from the network, with the server warmed. Compared
+with the warmed baseline, that repeat reduced activation by **22.6%** and
+transfer by **31.7%**. These are local diagnostic samples, not a percentile or
+real-device guarantee. The compressed native runtime decreased from 976,823
+to 416,931 bytes (**57.3%**); the final published framework contains no ICU data
+files. Runtime/framework initialization remains a substantial cost.
+
+The invariant client was exercised in both languages after activation:
+`4.004` / `4,004`, exact selected yield, 400.4 g / 400,4 g, both range endpoints,
+nonnumeric quantities, check preservation, reset, rejection of the other
+locale's decimal separator, and the 0.000001 lower display boundary. Mobile
+width and HTML language remained correct; no browser errors were observed.
+The same selected-yield DOM is used by printing.
+
+With the optimized server stopped, the already-loaded English widget still
+adjusted to 8 servings / 800 g / 2–4 tbsp and reset to its base quantities while
+retaining the checked ingredient. Temporary viewport and profiler settings
+were restored, and the separate validation window was closed.
+
+Release publish and solution build passed with zero build warnings/errors.
+All **35 tests passed, zero skipped** (25 Core and 10 PostgreSQL/HTTP).
+The 25 Core tests also passed with `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`,
+including new localized parsing/round-trip and grouping-rejection cases.
+Artifacts remain ignored under `.local/mobile-startup/`; the final publish is
+`.local/publish-mobile-final/`. Repeat the original procedure with that output
+path and inspect the same readiness mark. Reset temporary browser settings.
+
+ADR-0004 remains provisional: cold interaction around 15 seconds is improved,
+but still needs a product budget and physical-device review before expanding
+the interactive surface. A larger reduction would warrant a separate rendering
+decision, rather than claiming this runtime-download cost has disappeared.
+
+References: [runtime relinking](https://learn.microsoft.com/en-us/aspnet/core/blazor/performance/webassembly-runtime-performance?view=aspnetcore-10.0),
+[download-size options](https://learn.microsoft.com/en-us/aspnet/core/blazor/performance/app-download-size?view=aspnetcore-10.0),
+[server culture transfer](https://learn.microsoft.com/en-us/aspnet/core/blazor/globalization-localization?view=aspnetcore-10.0#client-side-prerendering-in-a-blazor-web-app-preserves-the-servers-culture).

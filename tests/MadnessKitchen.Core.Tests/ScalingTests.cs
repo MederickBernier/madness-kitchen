@@ -5,6 +5,30 @@ namespace MadnessKitchen.Core.Tests;
 
 public sealed class ScalingTests
 {
+    [Theory]
+    [InlineData("en", "4.004")]
+    [InlineData("fr-CA", "4,004")]
+    [InlineData("en", "0.000001")]
+    [InlineData("fr-CA", "0,000001")]
+    [InlineData("en", "10000")]
+    [InlineData("fr-CA", "10000")]
+    public void LocalizedYieldRoundTripsWithoutAmbientCulture(string locale, string input)
+    {
+        Assert.True(QuantityScaling.TryReadYield(input, locale, out var value));
+        Assert.True(QuantityScaling.ValidYield(value));
+        Assert.Equal(input, QuantityScaling.YieldNumber(value, locale));
+    }
+
+    [Theory]
+    [InlineData("en", "4,004")]
+    [InlineData("fr-CA", "4.004")]
+    [InlineData("en", "1,000")]
+    [InlineData("fr-CA", "1\u00a0000")]
+    [InlineData("en", "NaN")]
+    [InlineData("fr-CA", "")]
+    public void YieldInputRejectsOtherDecimalFormatsAndGrouping(string locale, string input) =>
+        Assert.False(QuantityScaling.TryReadYield(input, locale, out _));
+
     [Fact]
     public void SelectedYieldDisplayPreservesTheValueUsedForCalculationsAndPrint()
     {

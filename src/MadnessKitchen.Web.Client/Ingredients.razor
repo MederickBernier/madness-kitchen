@@ -1,5 +1,4 @@
 @using MadnessKitchen.Core
-@using System.Globalization
 @inject Microsoft.JSInterop.IJSRuntime JS
 <section id="ingredients" class="ingredients panel" lang="@Data.Locale">
     <p class="eyebrow">@T("MAKE IT YOURS", "À VOTRE MESURE")</p>
@@ -19,7 +18,7 @@
             </div>
             <p id="yield-help" class="muted">@T("Original yield:", "Rendement initial :") @QuantityScaling.YieldNumber(Data.BaseYield, Data.Locale) · @T("Input range: 0.000001–10,000. Times and temperatures stay the same.", "Plage de saisie : 0,000001–10 000. Les temps et températures restent les mêmes.")
                 @if (Data.MinimumYield != null || Data.MaximumYield != null)
-                { <span>@T("Recipe limits:", "Limites de la recette :") @(Data.MinimumYield?.ToString(CultureInfo.GetCultureInfo(Data.Locale)) ?? "—") – @(Data.MaximumYield?.ToString(CultureInfo.GetCultureInfo(Data.Locale)) ?? "—")</span> }
+                { <span>@T("Recipe limits:", "Limites de la recette :") @(Data.MinimumYield?.ToString(QuantityScaling.NumberFormat(Data.Locale)) ?? "—") – @(Data.MaximumYield?.ToString(QuantityScaling.NumberFormat(Data.Locale)) ?? "—")</span> }
             </p>
         </fieldset>
         <p class="portion-status no-print muted" role="status">
@@ -66,7 +65,7 @@
     private void ReadYield(ChangeEventArgs e)
     {
         Input = e.Value?.ToString() ?? "";
-        if (decimal.TryParse(Input, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.GetCultureInfo(Data.Locale), out var value)) SetYield(value, normalizeInput: false);
+        if (QuantityScaling.TryReadYield(Input, Data.Locale, out var value)) SetYield(value, normalizeInput: false);
         else Error = T("Enter a valid number of servings.", "Saisissez un nombre de portions valide.");
     }
     private void SetYield(decimal value, bool normalizeInput = true)
@@ -75,7 +74,7 @@
         { Error = T("Enter a positive yield within the displayed limits.", "Saisissez un rendement positif respectant les limites affichées."); return; }
         Selected = value;
         // Preserve a typed decimal separator and caret; buttons can normalize the display.
-        if (normalizeInput) Input = value.ToString("0.############################", CultureInfo.GetCultureInfo(Data.Locale));
+        if (normalizeInput) Input = QuantityScaling.YieldNumber(value, Data.Locale);
         Error = null;
     }
     private void Check(Guid id, bool value) { if (value) Checked.Add(id); else Checked.Remove(id); }
