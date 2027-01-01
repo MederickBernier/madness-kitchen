@@ -7,8 +7,11 @@ The initial application is for local review. The included recipes are illustrati
 The [cooking-options design](docs/cooking-options.md) specifies sous vide and
 traditional methods within one recipe, including method-specific ingredients,
 instructions, timing, equipment, and printing. The [Core model and legacy reader](docs/cooking-option-model-validation.md)
-are implemented and validated. The website still uses its existing single-method
-workflow; option-aware server operations, projections, editor, and selector are next.
+and [option-aware server operations/projections](docs/cooking-option-operations-validation.md)
+are implemented and validated. Existing recipes/editor keep their single-method
+workflow. New-format saved drafts are previewable but read-only in that editor;
+the option editor and visible local method selector are next. Public/preview SSR
+already accepts `?method=<uuid>` for an available saved method.
 
 ## Run locally (PowerShell)
 

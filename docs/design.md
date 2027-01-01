@@ -6,7 +6,7 @@ First-workflow design is implemented with standard Blazor components, custom CSS
 - Scope: Public website and recipe administration
 - Related document: `inventory-and-format.md`
 - Technology direction: ASP.NET Core, Blazor, Entity Framework Core, PostgreSQL
-- Cooking options: [Design specified](cooking-options.md), Core model/compatibility implemented; reader/editor UI pending
+- Cooking options: [Core and server projections implemented](cooking-option-operations-validation.md); option editor/local reader selector pending
 
 ## 1. Purpose
 

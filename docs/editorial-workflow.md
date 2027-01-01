@@ -4,7 +4,7 @@ Implementation status: draft save, translation review, authorized preview, combi
 
 - Status: First workflow accepted and implemented; extended editorial features draft
 - Scope: Draft editing, translation review, preview, publication, and unpublishing
-- Cooking options: [Core model/rules implemented](cooking-option-model-validation.md) under ADR-0006; option-aware workflow integration pending
+- Cooking options: [Server workflow/projections implemented](cooking-option-operations-validation.md) under ADR-0006; option editor/local selector pending
 - Related documents:
   - `inventory-and-format.md`
   - `mvp-scope.md`
@@ -333,10 +333,11 @@ A translation is eligible when:
 
 At least one eligible translation is required.
 
-### 10.4 Cooking option completeness (planned)
+### 10.4 Cooking option completeness
 
-Core completeness and shared-fingerprint rules are implemented; connecting them
-to option-aware application operations and editor confirmation remains pending.
+Core rules and option-aware save/review/publication/preview operations are implemented.
+Publication plans identify the exact saved option/locale set and required removal
+acknowledgments. Integrating that plan into the option editor remains pending.
 
 Follow [the cooking-options specification](cooking-options.md). At least one option
 must be included, with an included default. Validate timing, step structure, and

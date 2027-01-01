@@ -21,6 +21,12 @@
         <a href="/admin/recipes/@Id/preview/@Locale" target="_blank" rel="noopener">Preview saved @Locale draft ↗</a>
     </div>
     @if (Dirty) { <p class="notice">Preview shows the saved version. Save before reviewing. Your changes are held in this browser session until saving succeeds.</p> }
+    @if (View.Content.ContentFormatVersion == 2)
+    {
+        <p class="notice">This saved draft contains cooking options. Saved preview is available; editing and publishing here will become available with the cooking-option editor.</p>
+    }
+    else
+    {
     <EditForm EditContext="Context" OnValidSubmit="SaveDraft">
         <ValidationSummary />
         <fieldset disabled="@(Busy || !RendererInfo.IsInteractive)" class="editor-fields">
@@ -40,6 +46,7 @@
         @if (View.PublishedRevisionId != null)
         { <hr /><label class="check-label"><input type="checkbox" @bind="ConfirmUnpublish" /> Remove public access while retaining all revisions.</label><button type="button" disabled="@(Busy || !ConfirmUnpublish || Dirty)" @onclick="Unpublish">Unpublish recipe</button> }
     </section>
+    }
 }
 @code {
     [Parameter] public Guid Id { get; set; }

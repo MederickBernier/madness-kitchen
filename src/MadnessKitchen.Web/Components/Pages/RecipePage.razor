@@ -13,16 +13,18 @@ else
 @code {
     [Parameter] public string Locale { get; set; } = "en";
     [Parameter] public string Slug { get; set; } = "";
+    [SupplyParameterFromQuery(Name = "method")] public string? Method { get; set; }
     [CascadingParameter] public HttpContext? HttpContext { get; set; }
     private PublicRecipe? Recipe;
     private string T(string en, string fr) => Locale == "fr-CA" ? fr : en;
     protected override async Task OnParametersSetAsync()
     {
-        Recipe = await Operations.GetPublic(Locale, Slug);
+        Recipe = await Operations.GetPublic(Locale, Slug, Method);
         if (Recipe == null && HttpContext != null) HttpContext.Response.StatusCode = 404;
         else if (Recipe != null && Recipe.Languages[Locale] != Slug)
         {
-            HttpContext?.Response.Redirect($"/{Locale}/recipes/{Recipe.Languages[Locale]}", permanent: true);
+            var query = Method == null ? "" : "?method=" + Uri.EscapeDataString(Method);
+            HttpContext?.Response.Redirect($"/{Locale}/recipes/{Recipe.Languages[Locale]}{query}", permanent: true);
         }
     }
 }

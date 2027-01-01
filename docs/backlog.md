@@ -5,7 +5,7 @@ additions to the current milestone. Schedule each as a bounded task.
 
 ## REC-001 — Sous vide and traditional cooking options
 
-Status: Core model, legacy compatibility, and validation implemented; workflow/UI pending.
+Status: Core model, legacy compatibility, server operations/projections, and validation implemented; option editor/local selector pending.
 
 The maintainer selected documentation first on 2027-01-01 and confirmed shared
 ingredients plus method-specific ingredient/quantity differences. See
@@ -33,6 +33,8 @@ coherent translation/publication, and legacy single-method compatibility.
 
 [The model checkpoint](cooking-option-model-validation.md) records versioned snapshots,
 legacy conversion, ingredient applicability, completeness/review rules, and tests.
-Next bounded implementation step: option-aware server operations and safe public/
-authorized preview projections, then editor and public selection. The current
-single-method website and existing stored snapshots remain intact.
+[The server checkpoint](cooking-option-operations-validation.md) adds safe public/
+authorized preview projections, publication planning/removal confirmation, SSR
+query selection, and public search filtering. Next: the option-aware editor and
+visible reader selector/local enhancement. Existing single-method workflows and
+stored/frozen snapshots remain intact.

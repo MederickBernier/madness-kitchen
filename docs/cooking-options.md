@@ -1,6 +1,6 @@
 # Cooking options within one recipe
 
-- Status: Core model, legacy compatibility, and validation implemented; option-aware server workflow and UI pending.
+- Status: Core model, legacy compatibility, server operations/projections, and SSR query selection implemented; option editor/local selector pending.
 - Authorization: Maintainer's documentation-first task, 2027-01-01.
 - Confirmed scope: Sous vide and traditional options within the same recipe,
   each with appropriate instructions, timing, and equipment. The maintainer also
@@ -11,7 +11,9 @@ The product direction and model baseline were authorized by the maintainer's
 implementation task. The [model checkpoint](cooking-option-model-validation.md)
 records the implemented format-2 model, explicit legacy reader, rules, and tests.
 The reader/editor interaction rules below remain the next implementation baseline;
-the current website still edits and serves its legacy single-method format.
+the existing editor retains format 1. The [server checkpoint](cooking-option-operations-validation.md)
+implements both-format operations, safe projections, and SSR method queries; new
+option-editor and local-switching interactions remain pending.
 
 ## Recipe and option boundaries
 
@@ -118,7 +120,7 @@ separate work.
 
 Continue the typed JSON revision snapshot in PostgreSQL `jsonb`; do not add a
 separate publication store or independent option lifecycle. Implemented Core fields
-(application workflow integration pending):
+(Core and server operations implemented; option editor/local selector pending):
 
 | Location | Data |
 | --- | --- |
@@ -225,15 +227,16 @@ are supplied by this design document.
    must fail explicitly instead of being interpreted as an empty recipe.
 2. Keep legacy frozen snapshots byte-for-byte unchanged. The explicit model adapter
    converts a copy in memory; the current editor continues saving legacy format 1.
-   Saving format 2 through application operations is a future workflow integration,
-   with translation reviews invalidated as required.
+   Server operations now support explicit format-2 saves, with translation reviews
+   invalidated as required. The old editor presents new-format drafts read-only.
    No automatic startup data rewrite, database reset, or edit to applied migrations.
    Keep legacy reads supported while such published history is retained.
-3. Extend server operations, validation, safe public/preview projections, and
-   concurrency tests before building the option editor. Define fingerprint behavior
-   for legacy reads explicitly so merely reading content never changes review state.
-4. Add the admin editor and saved preview, then public SSR selection and the bounded
-   local enhancement, retaining the decimal parity suite and current one-method flow.
+3. Implemented server follow-up: option-aware operations, publication plans/removal
+   confirmation, safe public/preview projections, index filtering, and concurrency/
+   HTTP tests. Merely reading content does not change persisted review state.
+4. Add the option admin editor and local reader selector/enhancement. Saved preview
+   and public SSR method-query selection are already integrated, retaining the
+   decimal parity suite and current one-method flow.
 5. Validate a representative, manually authored two-option fixture; review mobile,
    keyboard, no-JavaScript, disconnected, translation, and print behavior. Re-measure
    cold startup on the documented Slow 4G / 4× CPU profile against the three-second
@@ -260,4 +263,6 @@ are supplied by this design document.
   PostgreSQL transaction/authorization/concurrency checks still pass.
 
 Core and PostgreSQL compatibility checks are recorded in the model checkpoint.
-Option-aware application operations, public projections, and UI checks remain pending.
+Server operations/projection/HTTP checks are recorded in the server checkpoint.
+Option editor, local selector, native multi-method print review, and mobile UI
+startup remeasurement remain pending.

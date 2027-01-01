@@ -3,7 +3,7 @@
 Implementation status: first-workflow revision and translation rules are authorized and implemented. See the [first-workflow implementation record](implementation-milestone.md) for the structured JSON snapshot mapping, relational constraints, and deferred media/cooking-test capabilities. This document is not a claim that every proposed record type has a UI.
 
 - Status: First-workflow policy accepted; broader model draft
-- Cooking options: Core format-2 model/legacy reader implemented under ADR-0006; [workflow/UI design](cooking-options.md) pending integration
+- Cooking options: Core and [server operations/projections implemented](cooking-option-operations-validation.md) under ADR-0006; editor/local selector pending
 - Scope: Recipe identity, revisions, translations, ingredients, and yield
 - Related documents:
   - `inventory-and-format.md`
@@ -124,9 +124,9 @@ and [model/compatibility checkpoint](cooking-option-model-validation.md).
 - Legacy single-method content reads as one default option. Frozen history is never
   rewritten merely to adopt the new format.
 
-These fields are implemented in Core format 2. The current application/editor still
-uses legacy format 1; the new reader converts a copy explicitly, without rewriting
-stored/frozen snapshots. Option-aware workflow and projections remain next.
+These fields are implemented in Core format 2 and supported by server operations
+and safe projections. The old editor still edits format 1, showing format 2 read-only.
+Legacy conversion is explicit and never rewrites stored/frozen snapshots on read.
 
 ## 5. Recipe revisions
 
@@ -144,7 +144,7 @@ A revision contains a coherent snapshot of recipe content:
 - Ingredient groups and lines.
 - Instruction steps.
 - Equipment.
-- Cooking options, their inclusion/default, and ingredient applicability (Core format 2; workflow integration pending).
+- Cooking options, their inclusion/default, and ingredient applicability (Core format 2 and server workflow implemented).
 - Classifications.
 - Translations.
 - Media attachments.
@@ -582,7 +582,7 @@ A revision stores:
 
 These are recipe-level fields in legacy format 1, used by the current editor. Core
 format 2 stores the complete set on each option, with rules ensuring that its totals
-are coherent. Showing the selected option's durations awaits workflow/UI integration.
+are coherent. SSR now shows the queried/default option's own durations.
 Total elapsed remains explicitly entered and reviewed.
 
 Use whole minutes as the initial storage unit.

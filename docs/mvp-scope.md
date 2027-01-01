@@ -2,7 +2,7 @@
 
 Checkpoint: the current implementation brief combines the first recipe workflow with draft isolation, language eligibility, a minimal index, checks, and printing. It does not authorize the entire release scope below. See the [first-workflow implementation record](implementation-milestone.md).
 
-- Status: First workflow and cooking-option Core foundation implemented; option workflow/UI pending; full release scope draft
+- Status: First workflow and cooking-option Core/server operations implemented; option editor/local selector pending; full release scope draft
 - Target: First public release
 - Related documents:
   - `inventory-and-format.md`
@@ -40,8 +40,9 @@ The 2027-01-01 maintainer task specifically authorizes cooking-options design an
 documentation first. [The resulting specification](cooking-options.md) covers
 same-recipe methods with distinct instructions, timing, equipment, and ingredient
 differences. The [Core model, legacy reader, and validation](cooking-option-model-validation.md)
-are implemented. Option-aware application operations/projections and UI remain the
-next milestones; the current website retains its single-method workflow.
+and [server operations/projections](cooking-option-operations-validation.md) are
+implemented. The option editor/local selector remain the next milestones; the
+existing single-method workflow is retained.
 
 ## 3. Users
 
@@ -165,7 +166,7 @@ A short About page explains:
 - Its focus on international home cooking.
 - How adaptations and recipe validation are represented.
 
-### 4.8 Cooking options (Core foundation implemented; workflow/UI pending)
+### 4.8 Cooking options (Core/server operations implemented; editor/local selector pending)
 
 One recipe may offer sous vide and traditional preparations with common ingredients
 and method-specific ingredients/quantities. Selecting a method presents its full

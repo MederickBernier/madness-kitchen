@@ -4,7 +4,7 @@ Implementation status: the first workflow is implemented. The brief authorizes t
 
 - Status: First workflow implemented; SSR/widget rendering accepted; broader architecture draft
 - Scope: Application boundaries, rendering, persistence, and deployment
-- Cooking options: [Core model/compatibility implemented](cooking-option-model-validation.md) under ADR-0006; option-aware workflow/UI pending
+- Cooking options: [Core and server operations/projections implemented](cooking-option-operations-validation.md) under ADR-0006; option editor/local selector pending
 - Related documents:
   - `mvp-scope.md`
   - `design.md`
@@ -239,23 +239,24 @@ Use the supported Identity integration for the selected framework version.
 Do not assume that every authentication operation should execute inside
 an interactive component.
 
-### 5.5 Cooking option selection (workflow/UI planned)
+### 5.5 Cooking option selection
 
 Follow [the cooking-options design](cooking-options.md) within the existing Core/Web
 modular monolith. Core owns option identity, applicability, completeness, and
 publication rules. Server application operations build safe public or authorized
 preview projections; persistence retains versioned JSON revision snapshots.
 
-The Core model/rules and explicit compatibility reader are implemented. Current
-server operations, editor, and projections remain on legacy format 1 and reject
-format 2 until option-aware workflow integration is ready. The behavior described
-below is the follow-up design, not enabled selection behavior in the current site.
+The Core model/rules, compatibility reader, both-format server operations, publication
+planning/removal confirmation, safe projections, and SSR query selection are
+implemented. The old editor retains format-1 editing and makes format-2 drafts
+read-only pending the option editor. No startup migration rewrites recipe content.
 
 SSR selects the requested/default method using a validated method query parameter.
 Only included content from the current published revision enters public HTML,
-including inactive panels and data attributes. A bounded local enhancement switches
-the already-rendered methods, preserving servings/checks and matching print state.
-Normal method links remain usable without enhancement. No WebAssembly runtime,
+including data prepared for future inactive panels. The visible selector and bounded
+local enhancement are pending; they will switch already-rendered methods while
+preserving servings/checks and matching print state. Current query GET navigation
+initializes base yield as a normal page load. No WebAssembly runtime,
 public server circuit, new API, or separate deployment is introduced.
 
 The admin editor remains Interactive Server. One revision publishes its included

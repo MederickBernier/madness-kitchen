@@ -16,6 +16,9 @@ public sealed record DraftView(Guid RecipeId, Guid RevisionId, Guid Version, int
     RecipeContent Content, string[] ReviewedLocales, string[] PreviousLocales, Guid? PublishedRevisionId);
 public sealed record AdminRecipe(Guid Id, Guid Version, string Title, bool HasDraft, bool Published);
 public sealed record RecipeCard(Guid Id, string Slug, string Title, string Description, string Cuisine, string Method, int? TotalMinutes);
+public sealed record PublicationOption(Guid Id, Dictionary<string, string> Names, bool Included, bool IsDefault);
+public sealed record PublicationPlan(Guid RevisionId, Guid Version, int Number, List<PublicationOption> Options,
+    string[] Locales, string[] RemovedLocales, List<PublicationOption> RemovedOptions, string[] Errors);
 
 public sealed class RecipeOperations(IDbContextFactory<KitchenDb> factory)
 {
@@ -43,17 +46,17 @@ public sealed class RecipeOperations(IDbContextFactory<KitchenDb> factory)
         var revisions = await db.Revisions.AsNoTracking().Where(r => ids.Contains(r.RecipeId) && (!r.Frozen || publishedIds.Contains(r.Id))).ToListAsync();
         return rows.Select(r => new AdminRecipe(r.Id, r.Version,
             revisions.Where(v => v.RecipeId == r.Id).OrderBy(v => v.Frozen).FirstOrDefault() is { } draft ?
-                RecipeContent.FromJson(draft.ContentJson).Translations.Values.FirstOrDefault(t => t.Title.Length > 0)?.Title ?? "Untitled draft" :
+                RecipeSnapshot.Read(draft.ContentJson).Translations.Values.FirstOrDefault(t => t.Title.Length > 0)?.Title ?? "Untitled draft" :
                 "Untitled recipe", revisions.Any(d => d.RecipeId == r.Id && !d.Frozen), r.PublishedRevisionId != null)).ToList();
     }
 
-    public async Task<Guid> Create(ClaimsPrincipal actor)
+    public async Task<Guid> Create(ClaimsPrincipal actor, bool cookingOptions = false)
     {
         await using var db = await factory.CreateDbContextAsync();
         await DemandAdmin(db, actor);
         var recipe = new RecipeRecord { Id = Guid.NewGuid() };
         db.Recipes.Add(recipe);
-        db.Revisions.Add(new() { RecipeId = recipe.Id, Number = 1 });
+        db.Revisions.Add(new() { RecipeId = recipe.Id, Number = 1, ContentJson = new RecipeContent { ContentFormatVersion = cookingOptions ? 2 : 1 }.ToJson() });
         await db.SaveChangesAsync();
         return recipe.Id;
     }
@@ -76,7 +79,7 @@ public sealed class RecipeOperations(IDbContextFactory<KitchenDb> factory)
         }
         var old = recipe.PublishedRevisionId is { } published ? await db.Revisions.AsNoTracking().SingleAsync(r => r.Id == published) : null;
         await tx.CommitAsync();
-        return new(id, draft.Id, recipe.Version, draft.Number, RecipeContent.FromJson(draft.ContentJson),
+        return new(id, draft.Id, recipe.Version, draft.Number, RecipeSnapshot.Read(draft.ContentJson),
             draft.ReviewedLocales, old?.PublishedLocales ?? [], recipe.PublishedRevisionId);
     }
 
@@ -92,13 +95,13 @@ public sealed class RecipeOperations(IDbContextFactory<KitchenDb> factory)
     {
         await using var db = await factory.CreateDbContextAsync();
         await DemandAdmin(db, actor);
-        if (content.ContentFormatVersion != 1)
-            throw new RecipeProblem("The current editor supports single-method content only. Cooking-option workflow integration is pending.");
         var errors = RecipeRules.StructureErrors(content);
         if (errors.Count > 0) throw new RecipeProblem(errors.ToArray());
         await using var tx = await db.Database.BeginTransactionAsync();
         var (recipe, draft) = await Load(db, id, version);
-        var old = RecipeContent.FromJson(draft.ContentJson);
+        var old = RecipeSnapshot.Read(draft.ContentJson);
+        if (old.ContentFormatVersion == 2 && content.ContentFormatVersion == 1)
+            throw new RecipeProblem("Cooking-option content cannot be replaced with the single-method format. Reload the saved draft.");
         draft.ReviewedLocales = old.SharedFingerprint() != content.SharedFingerprint() ? [] :
             draft.ReviewedLocales.Where(l => content.Translations.ContainsKey(l) &&
                 JsonSerializer.Serialize(old.Translations[l]) == JsonSerializer.Serialize(content.Translations[l])).ToArray();
@@ -115,7 +118,7 @@ public sealed class RecipeOperations(IDbContextFactory<KitchenDb> factory)
         await DemandAdmin(db, actor);
         await using var tx = await db.Database.BeginTransactionAsync();
         var (recipe, draft) = await Load(db, id, version);
-        var c = RecipeContent.FromJson(draft.ContentJson);
+        var c = RecipeSnapshot.Read(draft.ContentJson);
         var errors = RecipeRules.PublicationErrors(c).Concat(RecipeRules.TranslationErrors(c, locale)).ToArray();
         if (errors.Length > 0) throw new RecipeProblem(errors);
         draft.ReviewedLocales = draft.ReviewedLocales.Append(locale).Distinct().Order().ToArray();
@@ -124,19 +127,47 @@ public sealed class RecipeOperations(IDbContextFactory<KitchenDb> factory)
         await tx.CommitAsync();
     }
 
-    public async Task Publish(ClaimsPrincipal actor, Guid id, Guid version, bool confirmLanguageRemoval)
+    public async Task<PublicationPlan> GetPublicationPlan(ClaimsPrincipal actor, Guid id, Guid version)
     {
         await using var db = await factory.CreateDbContextAsync();
         await DemandAdmin(db, actor);
         await using var tx = await db.Database.BeginTransactionAsync();
         var (recipe, draft) = await Load(db, id, version);
-        var c = RecipeContent.FromJson(draft.ContentJson);
-        var errors = RecipeRules.PublicationErrors(c);
-        var locales = draft.ReviewedLocales.Where(l => RecipeRules.TranslationErrors(c, l).Count == 0).Order().ToArray();
+        var previous = recipe.PublishedRevisionId is { } old ? await db.Revisions.AsNoTracking().SingleAsync(r => r.Id == old) : null;
+        var plan = BuildPublicationPlan(recipe, draft, RecipeSnapshot.Read(draft.ContentJson), previous);
+        await tx.CommitAsync();
+        return plan;
+    }
+
+    private static PublicationPlan BuildPublicationPlan(RecipeRecord recipe, RevisionRecord draft, RecipeContent content, RevisionRecord? previous)
+    {
+        var errors = RecipeRules.PublicationErrors(content);
+        var locales = draft.ReviewedLocales.Where(l => RecipeRules.TranslationErrors(content, l).Count == 0).Order().ToArray();
         if (locales.Length == 0) errors.Add("Review at least one complete translation of the saved draft.");
+        var current = RecipeSnapshot.ReadCookingOptions(content.ToJson(), recipe.Id);
+        static List<PublicationOption> Options(RecipeContent c) => c.CookingOptions.Select(o => new PublicationOption(o.Id,
+            c.Translations.Where(t => RecipeRules.Locales.Contains(t.Key)).ToDictionary(t => t.Key, t => t.Value.CookingOptions.GetValueOrDefault(o.Id)?.Name ?? ""),
+            o.IncludeInPublication, c.DefaultCookingOptionId == o.Id)).ToList();
+        var options = Options(current);
+        var previousOptions = previous == null ? [] : Options(RecipeSnapshot.ReadCookingOptions(previous.ContentJson, recipe.Id));
+        var includedIds = options.Where(o => o.Included).Select(o => o.Id).ToHashSet();
+        return new(draft.Id, recipe.Version, draft.Number, options, locales, previous?.PublishedLocales.Except(locales).ToArray() ?? [],
+            previousOptions.Where(o => o.Included && !includedIds.Contains(o.Id)).ToList(), errors.ToArray());
+    }
+
+    public async Task Publish(ClaimsPrincipal actor, Guid id, Guid version, bool confirmLanguageRemoval, bool confirmOptionRemoval = false)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        await DemandAdmin(db, actor);
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var (recipe, draft) = await Load(db, id, version);
+        var c = RecipeSnapshot.Read(draft.ContentJson);
         var previous = recipe.PublishedRevisionId is { } old ? await db.Revisions.SingleAsync(r => r.Id == old) : null;
-        var removed = previous?.PublishedLocales.Except(locales).ToArray() ?? [];
-        if (removed.Length > 0 && !confirmLanguageRemoval) errors.Add("Confirm removal of these public languages: " + string.Join(", ", removed));
+        var plan = BuildPublicationPlan(recipe, draft, c, previous);
+        var errors = plan.Errors.ToList();
+        var locales = plan.Locales;
+        if (plan.RemovedLocales.Length > 0 && !confirmLanguageRemoval) errors.Add("Confirm removal of these public languages: " + string.Join(", ", plan.RemovedLocales));
+        if (plan.RemovedOptions.Count > 0 && !confirmOptionRemoval) errors.Add("Confirm removal of these public cooking options: " + string.Join(", ", plan.RemovedOptions.Select(o => o.Id)));
         foreach (var locale in locales)
         {
             var slug = c.Translations[locale].Slug;
@@ -186,17 +217,17 @@ public sealed class RecipeOperations(IDbContextFactory<KitchenDb> factory)
         await tx.CommitAsync();
     }
 
-    public async Task<PublicRecipe> Preview(ClaimsPrincipal actor, Guid id, string locale)
+    public async Task<PublicRecipe> Preview(ClaimsPrincipal actor, Guid id, string locale, string? method = null)
     {
         await using var db = await factory.CreateDbContextAsync();
         await DemandAdmin(db, actor);
         var draft = await db.Revisions.AsNoTracking().SingleOrDefaultAsync(r => r.RecipeId == id && !r.Frozen) ?? throw new RecipeProblem("Saved draft not found.");
-        var c = RecipeContent.FromJson(draft.ContentJson);
+        var c = RecipeSnapshot.Read(draft.ContentJson);
         if (!RecipeRules.Locales.Contains(locale) || !c.Translations.ContainsKey(locale)) throw new RecipeProblem("Translation unavailable.");
-        return RecipeProjection.Create(id, draft.Number, c, locale, c.Translations.Keys);
+        return RecipeProjection.CreatePreview(id, draft.Number, c, locale, method);
     }
 
-    public async Task<PublicRecipe?> GetPublic(string locale, string slug)
+    public async Task<PublicRecipe?> GetPublic(string locale, string slug, string? method = null)
     {
         if (!RecipeRules.Locales.Contains(locale)) return null;
         await using var db = await factory.CreateDbContextAsync();
@@ -206,7 +237,7 @@ public sealed class RecipeOperations(IDbContextFactory<KitchenDb> factory)
                               where s.Locale == locale && s.Slug == slug && v.Frozen && v.PublishedLocales.Contains(locale)
                               select v).SingleOrDefaultAsync();
         if (revision == null) return null;
-        return RecipeProjection.Create(revision.RecipeId, revision.Number, RecipeContent.FromJson(revision.ContentJson), locale, revision.PublishedLocales);
+        return RecipeProjection.Create(revision.RecipeId, revision.Number, RecipeSnapshot.Read(revision.ContentJson), locale, revision.PublishedLocales, method);
     }
 
     public async Task<List<RecipeCard>> Index(string locale, string? search = null)
@@ -219,12 +250,11 @@ public sealed class RecipeOperations(IDbContextFactory<KitchenDb> factory)
                                where v.Frozen && v.PublishedLocales.Contains(locale)
                                orderby v.ModifiedAt descending, r.Id
                                select v).Take(100).ToListAsync();
-        return revisions.Select(v => (Revision: v, Content: RecipeContent.FromJson(v.ContentJson)))
-            .Where(x => string.IsNullOrWhiteSpace(search) || x.Content.Translations[locale].Title.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-                x.Content.Translations[locale].Ingredients.Values.Any(i => i.Name.Contains(search, StringComparison.OrdinalIgnoreCase)))
-            .Select(x => new RecipeCard(x.Revision.RecipeId, x.Content.Translations[locale].Slug,
-                x.Content.Translations[locale].Title, x.Content.Translations[locale].Description,
-                x.Content.Cuisine, x.Content.Method, x.Content.TotalMinutes)).ToList();
+        return revisions.Select(v => RecipeProjection.Create(v.RecipeId, v.Number, RecipeSnapshot.Read(v.ContentJson), locale, v.PublishedLocales))
+            .Where(p => string.IsNullOrWhiteSpace(search) || p.Title.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                p.CookingOptions.Any(o => o.Ingredients.Groups.Any(g => g.Lines.Any(i => i.Name.Contains(search, StringComparison.OrdinalIgnoreCase)))))
+            .Select(p => new RecipeCard(p.Id, p.Languages[locale], p.Title, p.Description, p.Cuisine,
+                p.UsesCookingOptions ? p.SelectedCookingOptionName : p.Method, p.TotalMinutes)).ToList();
     }
 
     private static async Task Save(KitchenDb db)

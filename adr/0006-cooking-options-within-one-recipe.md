@@ -1,9 +1,10 @@
 # ADR-0006 — Keep cooking options within one recipe revision
 
-- Status: Accepted product/model direction; Core foundation implemented, workflow/UI pending
+- Status: Accepted; Core foundation and server operations/projections implemented, option editor/local selector pending
 - Date: 2027-01-01
 - Scope: Recipe identity, cooking options, ingredients, and revision publication
 - Implementation: [Core model, compatibility reader, and validation checkpoint](../docs/cooking-option-model-validation.md)
+- Server follow-up: [Operations and safe projections](../docs/cooking-option-operations-validation.md)
 
 ## Context and authority
 
@@ -50,9 +51,10 @@ The [cooking-options specification](../docs/cooking-options.md) defines:
   frozen history or inventing alternative cooking directions.
 
 The maintainer's subsequent model/compatibility/validation task authorizes the Core
-representation and limits. They are implemented with an explicit versioned reader;
-the existing application remains on format 1 until workflow integration. Interaction
-details remain the design baseline for that follow-up. No import, translation, or
+representation and limits. They are implemented with an explicit versioned reader.
+The subsequent server-operations task implements both-format saves/review/publication,
+removal confirmation, safe projections, and SSR query selection while protecting the
+old editor. The option editor/local selector remain follow-ups. No import, translation, or
 fabricated cooking content is authorized by this decision.
 
 ## Alternatives considered
@@ -78,5 +80,5 @@ explicit tests. Cooking-test evidence applies only to the method actually tested
 
 - [Reader/editor design](../docs/design.md#77-cooking-options)
 - [Recipe model](../docs/recipe-model.md#43-cooking-options)
-- [Editorial workflow](../docs/editorial-workflow.md#104-cooking-option-completeness-planned)
+- [Editorial workflow](../docs/editorial-workflow.md#104-cooking-option-completeness)
 - [Implementation backlog](../docs/backlog.md#rec-001--sous-vide-and-traditional-cooking-options)

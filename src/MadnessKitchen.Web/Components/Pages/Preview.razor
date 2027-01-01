@@ -7,11 +7,13 @@
 @code {
     [Parameter] public Guid Id { get; set; }
     [Parameter] public string Locale { get; set; } = "en";
+    [SupplyParameterFromQuery(Name = "method")] public string? Method { get; set; }
     private PublicRecipe? Recipe;
     private string? Error;
     protected override async Task OnParametersSetAsync()
     {
-        try { Recipe = await Operations.Preview((await Authentication.GetAuthenticationStateAsync()).User, Id, Locale); }
+        Recipe = null; Error = null;
+        try { Recipe = await Operations.Preview((await Authentication.GetAuthenticationStateAsync()).User, Id, Locale, Method); }
         catch (Exception ex) when (ex is RecipeProblem or UnauthorizedAccessException) { Error = ex.Message; }
     }
 }

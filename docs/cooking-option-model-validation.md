@@ -1,6 +1,9 @@
 # Cooking-option model and legacy compatibility checkpoint
 
-Status: Core foundation implemented; application workflow integration remains pending.
+Historical Core foundation checkpoint. The subsequent
+[server operations/projection checkpoint](cooking-option-operations-validation.md)
+supersedes the temporary application guards and next-step notes below. The original
+76-test results record that earlier milestone; current server results are linked above.
 Authorized by the maintainer's task to implement the model, legacy compatibility,
 and validation tests following [the cooking-options design](cooking-options.md).
 

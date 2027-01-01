@@ -4,7 +4,7 @@
     @foreach (var locale in RecipeRules.Locales)
     {
         @if (Recipe.Languages.TryGetValue(locale, out var headerSlug))
-        { <a lang="@locale" aria-label="@(locale == "en" ? "Switch recipe to English" : "Passer la recette en français canadien")" href="@(Preview ? $"/admin/recipes/{Recipe.Id}/preview/{locale}" : $"/{locale}/recipes/{headerSlug}")">@(locale == "en" ? "EN" : "FR")</a> }
+        { <a lang="@locale" aria-label="@(locale == "en" ? "Switch recipe to English" : "Passer la recette en français canadien")" href="@LanguageUrl(locale, headerSlug)">@(locale == "en" ? "EN" : "FR")</a> }
         else { <span class="muted">@(locale == "en" ? "EN unavailable" : "FR non disponible")</span> }
     }
 </SectionContent>
@@ -17,12 +17,23 @@
         <p class="lede">@Recipe.Description</p>
         @if (Recipe.Illustrative) { <p class="notice">@T("Illustrative development recipe · Not cooking-tested. For local workflow review.", "Recette de démonstration · Non testée en cuisine. Pour valider le fonctionnement local.")</p> }
         @if (Recipe.Adaptation.Length > 0) { <p>@Recipe.Adaptation</p> }
+        @if (Recipe.RequestedOptionUnavailable)
+        { <p class="notice">@(Recipe.SelectedCookingOptionId == null ? T("The requested cooking method is unavailable.", "La méthode demandée n’est pas disponible.") : T("The requested cooking method is unavailable. The default available method is shown.", "La méthode demandée n’est pas disponible. La méthode disponible par défaut est affichée."))</p> }
+        @if (Recipe.UsesCookingOptions)
+        {
+            @if (Recipe.SelectedCookingOptionId != null)
+            { <p class="selected-method"><strong>@T("Cooking method", "Méthode de cuisson"):</strong> @(Recipe.SelectedCookingOptionName.Length > 0 ? Recipe.SelectedCookingOptionName : T("Not specified", "Non précisée"))</p> }
+            else
+            { <p class="notice">@T("No cooking method has been saved yet.", "Aucune méthode de cuisson n’a encore été enregistrée.")</p> }
+            @if (Preview && Recipe.SelectedOptionExcluded) { <p class="notice">@T("This method is excluded from publication.", "Cette méthode est exclue de la publication.")</p> }
+            @if (Preview && Recipe.SelectedOptionIncomplete) { <p class="notice">@T("This saved method or recipe is incomplete. Missing details are not supplied from another method or language.", "Cette méthode enregistrée ou cette recette est incomplète. Les détails manquants ne proviennent pas d’une autre méthode ou langue.")</p> }
+        }
         <dl class="quick-facts">
             <div><dt>@T("Base yield", "Rendement initial")</dt><dd>@(Recipe.Ingredients.BaseYield > 0 ? QuantityScaling.YieldNumber(Recipe.Ingredients.BaseYield, Recipe.Locale) : T("Not specified", "Non précisé")) @QuantityScaling.Unit(Recipe.Ingredients.YieldUnit, Recipe.Locale)</dd></div>
-            <div><dt>@T("Preparation", "Préparation")</dt><dd>@Recipe.PreparationMinutes min</dd></div>
-            <div><dt>@T("Cooking", "Cuisson")</dt><dd>@Recipe.CookingMinutes min</dd></div>
-            @if (Recipe.WaitingMinutes != null) { <div><dt>@T("Waiting", "Attente")</dt><dd>@Recipe.WaitingMinutes min</dd></div> }
-            <div><dt>@T("Total elapsed", "Temps total")</dt><dd>@Recipe.TotalMinutes min</dd></div>
+            <div><dt>@T("Preparation", "Préparation")</dt><dd>@Duration(Recipe.PreparationMinutes)</dd></div>
+            <div><dt>@T("Cooking", "Cuisson")</dt><dd>@Duration(Recipe.CookingMinutes)</dd></div>
+            @if (Recipe.WaitingMinutes != null) { <div><dt>@T("Waiting", "Attente")</dt><dd>@Duration(Recipe.WaitingMinutes)</dd></div> }
+            <div><dt>@T("Total elapsed", "Temps total")</dt><dd>@Duration(Recipe.TotalMinutes)</dd></div>
         </dl>
         <div class="actions no-print">
             <a class="button primary" href="@(Navigation.Uri.Split('#')[0] + "#ingredients")">@T("Jump to ingredients", "Aller aux ingrédients") ↓</a>
@@ -30,25 +41,32 @@
             @foreach (var locale in RecipeRules.Locales)
             {
                 @if (Recipe.Languages.TryGetValue(locale, out var slug))
-                { <a lang="@locale" href="@(Preview ? $"/admin/recipes/{Recipe.Id}/preview/{locale}" : $"/{locale}/recipes/{slug}")">@(locale == "en" ? "English" : "Français (Canada)")</a> }
+                { <a lang="@locale" href="@LanguageUrl(locale, slug)">@(locale == "en" ? "English" : "Français (Canada)")</a> }
                 else { <span class="muted">@(locale == "en" ? "English unavailable" : "Français non disponible")</span> }
             }
         </div>
     </header>
-    <section class="equipment"><h2>@T("Before you begin", "Avant de commencer")</h2><p class="preserve-lines">@Recipe.Equipment</p></section>
+    <section class="equipment"><h2>@T("Before you begin", "Avant de commencer")</h2><p class="preserve-lines">@(Preview && Recipe.UsesCookingOptions && Recipe.Equipment.Length == 0 ? T("Not specified", "Non précisé") : Recipe.Equipment)</p></section>
     <div class="recipe-columns">
         <Ingredients Data="Recipe.Ingredients" />
         <section class="instructions"><p class="eyebrow">@T("STEP BY STEP", "ÉTAPE PAR ÉTAPE")</p><h2>@T("Let's cook", "En cuisine")</h2>
-            <ol>@foreach (var step in Recipe.Instructions) { <li><p>@step</p></li> }</ol>
+            <ol>@foreach (var step in Recipe.Instructions) { <li><p>@(Preview && Recipe.UsesCookingOptions && step.Length == 0 ? T("Not specified", "Non précisé") : step)</p></li> }</ol>
+            @if (Recipe.CookingOptionNotes.Length > 0) { <section class="recipe-note"><h3>@T("Method notes", "Notes sur la méthode")</h3><p class="preserve-lines">@Recipe.CookingOptionNotes</p></section> }
             <section class="recipe-note"><h3>@T("Ingredients & allergen checks", "Ingrédients et allergènes")</h3><p class="preserve-lines">@Recipe.AllergenChecks</p></section>
             @if (Recipe.Storage.Length > 0) { <section class="recipe-note"><h3>@T("Storage & reheating", "Conservation et réchauffage")</h3><p class="preserve-lines">@Recipe.Storage</p></section> }
             @if (Recipe.Notes.Length > 0) { <section class="recipe-note"><h3>@T("Kitchen notes", "Notes de cuisine")</h3><p class="preserve-lines">@Recipe.Notes</p></section> }
         </section>
     </div>
-    <p class="print-source">Madness Kitchen · @Navigation.Uri</p>
+    <p class="print-source">Madness Kitchen · @(Recipe.UsesCookingOptions ? Navigation.ToAbsoluteUri(LanguageUrl(Recipe.Locale, Recipe.Languages[Recipe.Locale])).ToString() : Navigation.Uri)</p>
 </article>
 @code {
     [Parameter, EditorRequired] public PublicRecipe Recipe { get; set; } = default!;
     [Parameter] public bool Preview { get; set; }
     private string T(string en, string fr) => Recipe.Locale == "fr-CA" ? fr : en;
+    private string Duration(int? minutes) => minutes is { } value ? $"{value} min" : T("Not specified", "Non précisé");
+    private string LanguageUrl(string locale, string slug)
+    {
+        var path = Preview ? $"/admin/recipes/{Recipe.Id}/preview/{locale}" : $"/{locale}/recipes/{slug}";
+        return Recipe.UsesCookingOptions && Recipe.SelectedCookingOptionId is { } optionId ? $"{path}?method={optionId:D}" : path;
+    }
 }

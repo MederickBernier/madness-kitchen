@@ -10,8 +10,9 @@ options within one recipe, including ingredient differences, and requested desig
 and documentation first. [The specification](cooking-options.md) and ADR-0006 record
 that direction. The subsequent [Core foundation checkpoint](cooking-option-model-validation.md)
 implements the model, explicit legacy reader, and validation rules/tests. The
-current single-method website and its completed UI validation remain unchanged;
-option-aware server workflow and UI are pending.
+single-method workflow is retained. The [server follow-up](cooking-option-operations-validation.md)
+implements both-format operations, safe public/private preview projections, removal
+confirmation, and SSR query selection. The option editor/local selector remain pending.
 
 ## Authorization and reconciliation
 
@@ -94,8 +95,8 @@ deployment, backup rehearsal, media, richer discovery, and review of real source
 recipes remain future bounded work. No external deployment, source publication,
 push, or merge was performed.
 
-Next bounded implementation step: option-aware server operations and safe public/
-authorized preview projections, following the completed Core foundation. Physical mobile
+Next bounded implementation step: the option-aware editor and visible local reader
+selector, following the completed server/projection foundation. Physical mobile
 devices, another browser engine, accessibility, and printing remain release checks.
 
 The subsequent [startup optimization](print-and-mobile-validation.md#startup-optimization-follow-up)

@@ -161,29 +161,18 @@ public sealed record PublicRecipe(Guid Id, int Revision, string Locale, string T
     string Adaptation, string Cuisine, string DishType, string Method, int? PreparationMinutes,
     int? CookingMinutes, int? WaitingMinutes, int? TotalMinutes, string Equipment,
     string AllergenChecks, string Storage, string Notes, bool Illustrative,
-    IngredientPanel Ingredients, List<string> Instructions, Dictionary<string, string> Languages);
-
-public static class RecipeProjection
+    IngredientPanel Ingredients, List<string> Instructions, Dictionary<string, string> Languages)
 {
-    public static PublicRecipe Create(Guid id, int number, RecipeContent content, string locale, IEnumerable<string> locales)
-    {
-        if (content.ContentFormatVersion != 1)
-            throw new NotSupportedException("Cooking-option snapshots require cooking-option public/preview projections.");
-        var text = content.Translations[locale];
-        return new(id, number, locale, text.Title, text.Description, text.Adaptation,
-            content.Cuisine, content.DishType, content.Method, content.PreparationMinutes,
-            content.CookingMinutes, content.WaitingMinutes, content.TotalMinutes, text.Equipment,
-            text.AllergenChecks, text.Storage, text.Notes, content.Illustrative,
-            new(content.BaseYield ?? 0, content.YieldUnit, content.ScalingEnabled && content.BaseYield > 0, content.MinimumYield,
-                content.MaximumYield, locale, text.BatchGuidance,
-                content.Groups.Select(g => new PublicGroup(text.GroupNames.GetValueOrDefault(g.Id, ""),
-                    g.Lines.Select(i =>
-                    {
-                        var name = text.Ingredients.GetValueOrDefault(i.Id) ?? new();
-                        return new PublicIngredient(i.Id, i.Kind, i.Lower, i.Upper, i.Unit, i.Rule,
-                            i.Optional, name.Name, name.Preparation, name.QuantityText);
-                    }).ToList())).ToList()),
-            content.Steps.Select(s => text.Instructions.GetValueOrDefault(s, "")).ToList(),
-            locales.ToDictionary(l => l, l => content.Translations[l].Slug));
-    }
+    public bool UsesCookingOptions { get; init; }
+    public Guid? SelectedCookingOptionId { get; init; }
+    public string SelectedCookingOptionName { get; init; } = "";
+    public string CookingOptionNotes { get; init; } = "";
+    public bool RequestedOptionUnavailable { get; init; }
+    public bool SelectedOptionExcluded { get; init; }
+    public bool SelectedOptionIncomplete { get; init; }
+    public List<PublicCookingOption> CookingOptions { get; init; } = [];
 }
+
+public sealed record PublicCookingOption(Guid Id, string Name, string Method, int? PreparationMinutes,
+    int? CookingMinutes, int? WaitingMinutes, int? TotalMinutes, string Equipment, string Notes,
+    IngredientPanel Ingredients, List<string> Instructions, bool IncludeInPublication, bool Incomplete);

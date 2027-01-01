@@ -21,7 +21,7 @@ public sealed class PostgresFactAttribute : FactAttribute
     }
 }
 
-public sealed class WorkflowTests : IAsyncLifetime
+public sealed partial class WorkflowTests : IAsyncLifetime
 {
     private readonly string schema = "kitchen_test_" + Guid.NewGuid().ToString("N");
     private ServiceProvider services = default!;
@@ -127,16 +127,19 @@ public sealed class WorkflowTests : IAsyncLifetime
     }
 
     [PostgresFact]
-    public async Task CurrentEditorCannotAccidentallySaveCookingOptionContent()
+    public async Task UpgradeClearsReviewsAndCannotBeDowngradedByTheOldWorkflow()
     {
         var draft = await Reviewed(await Saved(), "en");
         var upgraded = RecipeSnapshot.ReadCookingOptions(draft.Content.ToJson(), draft.RecipeId);
-        var error = await Assert.ThrowsAsync<RecipeProblem>(() => operations.SaveDraft(admin, draft.RecipeId, draft.Version, upgraded));
-        Assert.Contains("single-method", error.Message);
+        await operations.SaveDraft(admin, draft.RecipeId, draft.Version, upgraded);
         var unchanged = await operations.Edit(admin, draft.RecipeId);
-        Assert.Equal(draft.Version, unchanged.Version);
-        Assert.Equal(draft.Content.ToJson(), unchanged.Content.ToJson());
-        Assert.Equal(draft.ReviewedLocales, unchanged.ReviewedLocales);
+        Assert.Equal(2, unchanged.Content.ContentFormatVersion);
+        Assert.Empty(unchanged.ReviewedLocales);
+        var error = await Assert.ThrowsAsync<RecipeProblem>(() => operations.SaveDraft(admin, draft.RecipeId, unchanged.Version, draft.Content));
+        Assert.Contains("single-method", error.Message);
+        var after = await operations.Edit(admin, draft.RecipeId);
+        Assert.Equal(unchanged.Version, after.Version);
+        Assert.Equal(upgraded.ToJson(), after.Content.ToJson());
     }
 
     [PostgresFact]
@@ -244,6 +247,7 @@ public sealed class WorkflowTests : IAsyncLifetime
             await Assert.ThrowsAsync<UnauthorizedAccessException>(() => operations.ListAdmin(actor));
             await Assert.ThrowsAsync<UnauthorizedAccessException>(() => operations.Create(actor));
             await Assert.ThrowsAsync<UnauthorizedAccessException>(() => operations.Edit(actor, draft.RecipeId));
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(() => operations.GetPublicationPlan(actor, draft.RecipeId, draft.Version));
             await Assert.ThrowsAsync<UnauthorizedAccessException>(() => operations.SaveDraft(actor, draft.RecipeId, draft.Version, draft.Content));
             await Assert.ThrowsAsync<UnauthorizedAccessException>(() => operations.Preview(actor, draft.RecipeId, "en"));
             await Assert.ThrowsAsync<UnauthorizedAccessException>(() => operations.Review(actor, draft.RecipeId, draft.Version, "en"));

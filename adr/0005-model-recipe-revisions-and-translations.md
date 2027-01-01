@@ -53,8 +53,8 @@ A materially different preparation may receive a separate Recipe ID.
 Alternative cooking methods for the same dish can instead be options in one
 recipe revision, including method-specific ingredient differences. Method changes
 alone do not require a new identity. This extension is recorded in ADR-0006;
-its Core model/legacy reader is implemented, while option-aware application workflow
-and UI integration remain pending.
+its Core model/legacy reader and option-aware server workflow/projections are
+implemented, while the option editor/local selector remain pending.
 
 Translation alone does not create a new recipe.
 

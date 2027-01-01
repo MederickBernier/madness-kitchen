@@ -9,7 +9,7 @@ public sealed class CookingOptionTests
     private static readonly Guid RecipeId = Guid.Parse("10000000-0000-0000-0000-000000000001");
     private static string LegacyJson => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "legacy-recipe.json"));
 
-    private static RecipeContent TwoOptions()
+    internal static RecipeContent TwoOptions()
     {
         var c = RecipeSnapshot.ReadCookingOptions(LegacyJson, RecipeId);
         var second = new CookingOption
@@ -86,7 +86,7 @@ public sealed class CookingOptionTests
         Assert.False(json.RootElement.GetProperty("Translations").GetProperty("en").TryGetProperty("Equipment", out _));
         Assert.Equal(c.ToJson(), RecipeSnapshot.ReadCookingOptions(copy.ToJson(), RecipeId).ToJson());
         Assert.Throws<NotSupportedException>(() => RecipeContent.FromJson(copy.ToJson()));
-        Assert.Throws<NotSupportedException>(() => RecipeProjection.Create(RecipeId, 1, copy, "en", ["en"]));
+        Assert.Equal(copy.DefaultCookingOptionId, RecipeProjection.Create(RecipeId, 1, copy, "en", ["en"]).SelectedCookingOptionId);
         Assert.Equal(c.SharedFingerprint(), copy.SharedFingerprint());
         copy.CookingOptions[1].Steps.Add(Guid.NewGuid());
         copy.CookingOptions[1].CookingMinutes = 9;
