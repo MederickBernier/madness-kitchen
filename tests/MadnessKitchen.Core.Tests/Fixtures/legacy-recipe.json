@@ -1,0 +1,57 @@
+{
+  "BaseYield": 4,
+  "YieldUnit": "servings",
+  "ScalingEnabled": true,
+  "PreparationMinutes": 5,
+  "CookingMinutes": 10,
+  "WaitingMinutes": 2,
+  "TotalMinutes": 17,
+  "Cuisine": "unspecified",
+  "DishType": "other",
+  "Method": "stovetop",
+  "Source": "Illustrative compatibility fixture; not cooking-tested.",
+  "InternalNotes": "Internal fixture note",
+  "Illustrative": true,
+  "Groups": [
+    {
+      "Id": "20000000-0000-0000-0000-000000000001",
+      "Lines": [
+        { "Id": "30000000-0000-0000-0000-000000000001", "Kind": 0, "Lower": 400.004, "Unit": "g", "Rule": 0, "Optional": false },
+        { "Id": "30000000-0000-0000-0000-000000000002", "Kind": 1, "Lower": 0.1, "Upper": 0.333333, "Unit": "tbsp", "Rule": 0, "Optional": false },
+        { "Id": "30000000-0000-0000-0000-000000000003", "Kind": 0, "Lower": 1, "Unit": "item", "Rule": 1, "Optional": true },
+        { "Id": "30000000-0000-0000-0000-000000000004", "Kind": 2, "Unit": "item", "Rule": 2, "Optional": false }
+      ]
+    }
+  ],
+  "Steps": ["40000000-0000-0000-0000-000000000001", "40000000-0000-0000-0000-000000000002"],
+  "Translations": {
+    "en": {
+      "Title": "Compatibility fixture", "Slug": "compatibility-fixture", "Description": "Illustrative model validation content.",
+      "Equipment": "Illustrative equipment text", "AllergenChecks": "Review applicable ingredient labels.",
+      "Ingredients": {
+        "30000000-0000-0000-0000-000000000001": { "Name": "beans", "Preparation": "drained" },
+        "30000000-0000-0000-0000-000000000002": { "Name": "lemon juice" },
+        "30000000-0000-0000-0000-000000000003": { "Name": "bay leaf" },
+        "30000000-0000-0000-0000-000000000004": { "Name": "salt", "QuantityText": "to taste" }
+      },
+      "Instructions": {
+        "40000000-0000-0000-0000-000000000001": "Illustrative first instruction.",
+        "40000000-0000-0000-0000-000000000002": "Illustrative second instruction."
+      }
+    },
+    "fr-CA": {
+      "Title": "Exemple de compatibilité", "Slug": "exemple-compatibilite", "Description": "Contenu illustratif pour valider le modèle.",
+      "Equipment": "Texte de matériel illustratif", "AllergenChecks": "Vérifier les étiquettes des ingrédients.",
+      "Ingredients": {
+        "30000000-0000-0000-0000-000000000001": { "Name": "haricots", "Preparation": "égouttés" },
+        "30000000-0000-0000-0000-000000000002": { "Name": "jus de citron" },
+        "30000000-0000-0000-0000-000000000003": { "Name": "feuille de laurier" },
+        "30000000-0000-0000-0000-000000000004": { "Name": "sel", "QuantityText": "au goût" }
+      },
+      "Instructions": {
+        "40000000-0000-0000-0000-000000000001": "Première instruction illustrative.",
+        "40000000-0000-0000-0000-000000000002": "Deuxième instruction illustrative."
+      }
+    }
+  }
+}

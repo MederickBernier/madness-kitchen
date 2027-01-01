@@ -2,7 +2,7 @@
 
 Checkpoint: the current implementation brief combines the first recipe workflow with draft isolation, language eligibility, a minimal index, checks, and printing. It does not authorize the entire release scope below. See the [first-workflow implementation record](implementation-milestone.md).
 
-- Status: First workflow authorized; full release scope draft
+- Status: First workflow and cooking-option Core foundation implemented; option workflow/UI pending; full release scope draft
 - Target: First public release
 - Related documents:
   - `inventory-and-format.md`
@@ -31,6 +31,17 @@ The capabilities below define the proposed MVP.
 The first-workflow brief confirms publication in either EN or FR-CA and initial servings-only adjustment. The remainder of this document describes the broader proposed public release.
 
 Technical implementation details belong in the architecture and recipe-model documents.
+
+Additional product requests are tracked in the [requested improvements backlog](backlog.md),
+including sous vide and traditional cooking options for a recipe. These entries
+do not imply implemented behavior or automatically expand the current milestone.
+
+The 2027-01-01 maintainer task specifically authorizes cooking-options design and
+documentation first. [The resulting specification](cooking-options.md) covers
+same-recipe methods with distinct instructions, timing, equipment, and ingredient
+differences. The [Core model, legacy reader, and validation](cooking-option-model-validation.md)
+are implemented. Option-aware application operations/projections and UI remain the
+next milestones; the current website retains its single-method workflow.
 
 ## 3. Users
 
@@ -153,6 +164,18 @@ A short About page explains:
 - The purpose of Madness Kitchen.
 - Its focus on international home cooking.
 - How adaptations and recipe validation are represented.
+
+### 4.8 Cooking options (Core foundation implemented; workflow/UI pending)
+
+One recipe may offer sous vide and traditional preparations with common ingredients
+and method-specific ingredients/quantities. Selecting a method presents its full
+instructions, equipment, timings, and relevant notes together. Preserve portion
+adjustment, ingredient identity/checks, and selected-method printing. A combined
+method such as sous vide plus skillet finishing is one complete option.
+
+Default selection, SSR fallback, localization, revision publication, legacy
+compatibility, and proposed limits follow [cooking-options.md](cooking-options.md).
+No alternative directions are generated or assumed cooking-tested.
 
 ## 5. Languages
 
@@ -333,6 +356,18 @@ Given available translations:
 - The interface identifies their languages correctly.
 - Language switching reaches the corresponding published translation.
 - Missing translations produce explicit guidance.
+
+### 10.7 Cooking options (pending implementation)
+
+- One recipe identity/URL supports two complete methods and one default.
+- Switching updates ingredients, equipment, timings, and steps coherently, preserving
+  yield and checks by ingredient identity; invalid method links give clear guidance.
+- Printing and saved preview identify the selected method and use its correct content.
+- Included methods publish together from the exact reviewed revision. Incomplete
+  locale/method text and excluded draft content are not silently exposed.
+- Old single-method recipes remain readable and editable without rewriting history.
+- Mobile, keyboard, no-JavaScript, disconnected, EN/fr-CA, and decimal behavior retain
+  their documented guarantees. Cooking-option tests remain to be run after implementation.
 
 ## 11. Decisions requiring confirmation
 

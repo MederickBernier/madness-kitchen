@@ -97,6 +97,49 @@ public sealed class WorkflowTests : IAsyncLifetime
     }
 
     [PostgresFact]
+    public async Task CookingOptionLegacyReaderPreservesFrozenHistoryAndNoOpReviewState()
+    {
+        var draft = await Reviewed(await Saved(), "en", "fr-CA");
+        await operations.SaveDraft(admin, draft.RecipeId, draft.Version, draft.Content);
+        draft = await operations.Edit(admin, draft.RecipeId);
+        Assert.Equal(new[] { "en", "fr-CA" }, draft.ReviewedLocales.Order());
+        await operations.Publish(admin, draft.RecipeId, draft.Version, false);
+        await using var db = await factory.CreateDbContextAsync();
+        var originalJson = (await db.Revisions.AsNoTracking().SingleAsync(r => r.Id == draft.RevisionId)).ContentJson;
+        var upgraded = RecipeSnapshot.ReadCookingOptions(originalJson, draft.RecipeId);
+        var option = Assert.Single(upgraded.CookingOptions);
+        Assert.Equal(RecipeSnapshot.LegacyOptionId(draft.RecipeId), option.Id);
+        Assert.Empty(RecipeRules.PublicationErrors(upgraded));
+        Assert.Empty(RecipeRules.TranslationErrors(upgraded, "en"));
+        Assert.Empty(RecipeRules.TranslationErrors(upgraded, "fr-CA"));
+        Assert.Equal(400, (await operations.GetPublic("en", draft.Content.Translations["en"].Slug))!.Ingredients.Groups[0].Lines[0].Lower);
+        Assert.Single(await operations.Index("en"));
+        var next = await operations.Edit(admin, draft.RecipeId);
+        Assert.Empty(next.ReviewedLocales);
+        Assert.Equal(option.Id, RecipeSnapshot.ReadCookingOptions(next.Content.ToJson(), next.RecipeId).CookingOptions[0].Id);
+        next = await Reviewed(next, "en", "fr-CA");
+        await operations.SaveDraft(admin, next.RecipeId, next.Version, next.Content);
+        var saved = await operations.Edit(admin, next.RecipeId);
+        Assert.Equal(new[] { "en", "fr-CA" }, saved.ReviewedLocales.Order());
+        Assert.Equal(originalJson, (await db.Revisions.AsNoTracking().SingleAsync(r => r.Id == draft.RevisionId)).ContentJson);
+        Assert.DoesNotContain("ContentFormatVersion", originalJson);
+        Assert.DoesNotContain("CookingOptions", originalJson);
+    }
+
+    [PostgresFact]
+    public async Task CurrentEditorCannotAccidentallySaveCookingOptionContent()
+    {
+        var draft = await Reviewed(await Saved(), "en");
+        var upgraded = RecipeSnapshot.ReadCookingOptions(draft.Content.ToJson(), draft.RecipeId);
+        var error = await Assert.ThrowsAsync<RecipeProblem>(() => operations.SaveDraft(admin, draft.RecipeId, draft.Version, upgraded));
+        Assert.Contains("single-method", error.Message);
+        var unchanged = await operations.Edit(admin, draft.RecipeId);
+        Assert.Equal(draft.Version, unchanged.Version);
+        Assert.Equal(draft.Content.ToJson(), unchanged.Content.ToJson());
+        Assert.Equal(draft.ReviewedLocales, unchanged.ReviewedLocales);
+    }
+
+    [PostgresFact]
     public async Task CompleteWorkflowPreservesPublishedSnapshotAndUnpublishesWithoutDeletingHistory()
     {
         var draft = await Saved();

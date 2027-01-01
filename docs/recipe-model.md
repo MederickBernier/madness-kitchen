@@ -3,6 +3,7 @@
 Implementation status: first-workflow revision and translation rules are authorized and implemented. See the [first-workflow implementation record](implementation-milestone.md) for the structured JSON snapshot mapping, relational constraints, and deferred media/cooking-test capabilities. This document is not a claim that every proposed record type has a UI.
 
 - Status: First-workflow policy accepted; broader model draft
+- Cooking options: Core format-2 model/legacy reader implemented under ADR-0006; [workflow/UI design](cooking-options.md) pending integration
 - Scope: Recipe identity, revisions, translations, ingredients, and yield
 - Related documents:
   - `inventory-and-format.md`
@@ -94,12 +95,38 @@ A materially different preparation receives its own Recipe ID.
 Examples:
 
 - Pork and chicken versions with substantially different methods.
-- Oven and sous vide versions requiring different instructions.
+- A substantially different dish/result, beyond an alternative way to cook the same dish.
 - An adaptation that changes the recipe beyond translation.
 
 Related recipes may later be linked as variants.
 
 A translation alone does not create a variant.
+
+The maintainer's 2027-01-01 cooking-options task explicitly replaces the former
+example that automatically separated oven and sous vide versions with different
+instructions. Technique-specific directions and ingredient differences for the
+same dish may now belong to one recipe under [ADR-0006](../adr/0006-cooking-options-within-one-recipe.md).
+
+### 4.3 Cooking options
+
+Core extension implemented; see [the complete specification](cooking-options.md)
+and [model/compatibility checkpoint](cooking-option-model-validation.md).
+
+- One revision owns ordered, stable cooking option IDs and one included default.
+- Each option owns its method classification, timing, source references, and full
+  ordered instruction sequence, with localized name, equipment text, steps, and notes.
+- Base yield/unit and scaling constraints are shared. An ingredient line is common
+  to all options or belongs to one option. Different amounts use distinct original
+  decimal lines; do not merge them or duplicate quantities per language.
+- Option IDs and instruction IDs retain identity through revisions/translations.
+- The included option set is shared across published locales; completeness/review
+  covers every included option. Excluded work stays internal to the saved snapshot.
+- Legacy single-method content reads as one default option. Frozen history is never
+  rewritten merely to adopt the new format.
+
+These fields are implemented in Core format 2. The current application/editor still
+uses legacy format 1; the new reader converts a copy explicitly, without rewriting
+stored/frozen snapshots. Option-aware workflow and projections remain next.
 
 ## 5. Recipe revisions
 
@@ -117,6 +144,7 @@ A revision contains a coherent snapshot of recipe content:
 - Ingredient groups and lines.
 - Instruction steps.
 - Equipment.
+- Cooking options, their inclusion/default, and ingredient applicability (Core format 2; workflow integration pending).
 - Classifications.
 - Translations.
 - Media attachments.
@@ -517,6 +545,10 @@ An instruction step contains:
 
 A published translation must provide text for every required step.
 
+In Core format 2, each option has a complete ordered step
+sequence. Required text covers all included options for an eligible locale; steps
+are not silently borrowed from another method or language.
+
 ### 12.2 Quantities in instructions
 
 Avoid fixed quantities embedded in prose when they would contradict scaling.
@@ -547,6 +579,11 @@ A revision stores:
 - Cooking duration.
 - Waiting duration, when applicable.
 - Total elapsed duration.
+
+These are recipe-level fields in legacy format 1, used by the current editor. Core
+format 2 stores the complete set on each option, with rules ensuring that its totals
+are coherent. Showing the selected option's durations awaits workflow/UI integration.
+Total elapsed remains explicitly entered and reviewed.
 
 Use whole minutes as the initial storage unit.
 
@@ -579,6 +616,10 @@ Examples:
 - Optional: cast-iron pan for finishing.
 
 A comprehensive equipment catalog is outside the MVP.
+
+Core format 2 uses localized multiline equipment
+text per option, rather than introducing this proposed structured catalog. Equipment
+shown and printed must belong to the selected method, including finishing equipment.
 
 ## 15. Classifications
 

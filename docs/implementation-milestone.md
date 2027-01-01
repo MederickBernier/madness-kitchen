@@ -5,6 +5,14 @@ portion widget, accepted under ADR-0004; see [current validation](ssr-portion-va
 The initial milestone and earlier WebAssembly measurements below are historical.
 This is a bounded implementation checkpoint, not approval of the entire public-release roadmap.
 
+Current follow-up (2027-01-01): the maintainer selected sous vide and traditional
+options within one recipe, including ingredient differences, and requested design
+and documentation first. [The specification](cooking-options.md) and ADR-0006 record
+that direction. The subsequent [Core foundation checkpoint](cooking-option-model-validation.md)
+implements the model, explicit legacy reader, and validation rules/tests. The
+current single-method website and its completed UI validation remain unchanged;
+option-aware server workflow and UI are pending.
+
 ## Authorization and reconciliation
 
 The implementation brief supplied on 2026-12-29 authorized the original three
@@ -86,8 +94,9 @@ deployment, backup rehearsal, media, richer discovery, and review of real source
 recipes remain future bounded work. No external deployment, source publication,
 push, or merge was performed.
 
-Next bounded step: check the accepted SSR/widget interaction on physical mobile
-devices and another browser engine, including accessibility and printing.
+Next bounded implementation step: option-aware server operations and safe public/
+authorized preview projections, following the completed Core foundation. Physical mobile
+devices, another browser engine, accessibility, and printing remain release checks.
 
 The subsequent [startup optimization](print-and-mobile-validation.md#startup-optimization-follow-up)
 retains C# browser-local scaling, adds explicit EN/fr-CA decimal formats, removes

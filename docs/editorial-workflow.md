@@ -4,6 +4,7 @@ Implementation status: draft save, translation review, authorized preview, combi
 
 - Status: First workflow accepted and implemented; extended editorial features draft
 - Scope: Draft editing, translation review, preview, publication, and unpublishing
+- Cooking options: [Core model/rules implemented](cooking-option-model-validation.md) under ADR-0006; option-aware workflow integration pending
 - Related documents:
   - `inventory-and-format.md`
   - `mvp-scope.md`
@@ -233,6 +234,7 @@ Examples:
 - Instruction added, removed, or reordered.
 - Equipment requirement changed.
 - Yield or timing changed.
+- Cooking option structure, inclusion/default, or ingredient applicability changed (planned extension).
 
 For the MVP, conservatively invalidate all translation reviews after a
 shared-content change unless the application has a clear, tested rule
@@ -278,6 +280,7 @@ Requirements:
 - No assumption that an unguessable URL is sufficient protection.
 - Yield adjustment uses draft quantities.
 - Language selection includes available draft translations.
+- Cooking selection includes saved draft options with explicit excluded/incomplete labels (planned extension).
 
 If the editor has unsaved changes, explain that preview reflects the saved
 version and offer to save first.
@@ -330,6 +333,29 @@ A translation is eligible when:
 
 At least one eligible translation is required.
 
+### 10.4 Cooking option completeness (planned)
+
+Core completeness and shared-fingerprint rules are implemented; connecting them
+to option-aware application operations and editor confirmation remains pending.
+
+Follow [the cooking-options specification](cooking-options.md). At least one option
+must be included, with an included default. Validate timing, step structure, and
+ingredient applicability, then require localized names, equipment, instructions,
+and applicable ingredient text for every included option in each eligible locale.
+An incomplete/excluded option can remain in the saved snapshot, but must never
+enter public projections, HTML, hidden panels, or browser data.
+
+The included option set is shared across published locales. If English covers
+both methods and French lacks one, French is ineligible for that publication;
+do not silently publish a smaller method set or substitute English text. Existing
+language-removal warning/confirmation still applies. Shared option changes invalidate
+all translation reviews; localized option changes invalidate that locale's review.
+
+Review each method's equipment, ingredients, timing including finishing, safety
+instructions, sources, and any method-specific guidance. Automated completeness
+does not establish culinary correctness or cooking validation. Evidence applies
+only to the actual method and saved content tested. No auto-generated alternatives.
+
 ## 11. Approval
 
 Approval applies to:
@@ -362,6 +388,11 @@ Before publication, show:
 - Slug changes.
 - Previously available languages that will become unavailable.
 - Relevant warnings.
+
+For the planned extension, also list included methods, the default, excluded draft
+work, and previously public methods being removed. Require explicit acknowledgment
+of option removals. Revalidate this exact option/language set and saved version in
+the existing publication transaction; there is no independent method publication.
 
 Do not display Publish as an ordinary save action.
 

@@ -92,6 +92,8 @@ public sealed class RecipeOperations(IDbContextFactory<KitchenDb> factory)
     {
         await using var db = await factory.CreateDbContextAsync();
         await DemandAdmin(db, actor);
+        if (content.ContentFormatVersion != 1)
+            throw new RecipeProblem("The current editor supports single-method content only. Cooking-option workflow integration is pending.");
         var errors = RecipeRules.StructureErrors(content);
         if (errors.Count > 0) throw new RecipeProblem(errors.ToArray());
         await using var tx = await db.Database.BeginTransactionAsync();

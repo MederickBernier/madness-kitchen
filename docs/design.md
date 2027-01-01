@@ -6,6 +6,7 @@ First-workflow design is implemented with standard Blazor components, custom CSS
 - Scope: Public website and recipe administration
 - Related document: `inventory-and-format.md`
 - Technology direction: ASP.NET Core, Blazor, Entity Framework Core, PostgreSQL
+- Cooking options: [Design specified](cooking-options.md), Core model/compatibility implemented; reader/editor UI pending
 
 ## 1. Purpose
 
@@ -237,7 +238,7 @@ Allow someone to cook successfully from the page on a phone or desktop.
 
 1. Dish name and descriptive translation.
 2. Short introduction and relevant adaptation note.
-3. Quick facts.
+3. Cooking method selection and its quick facts (selection is the planned extension).
 4. Jump-to-recipe and print actions.
 5. Photograph, when available.
 6. Equipment.
@@ -293,6 +294,34 @@ Use:
 - Short supporting notes where necessary.
 
 Do not hide essential instructions in tooltips or hover interactions.
+
+### 7.7 Cooking options
+
+Planned extension; authoritative product direction is recorded in
+[ADR-0006](../adr/0006-cooking-options-within-one-recipe.md), with the complete
+[interaction/model specification](cooking-options.md).
+
+One recipe can offer **Sous vide + skillet finish** and **Skillet**, or other authored
+options appropriate to that dish. Combined techniques can be one option; an
+alternative method is another complete preparation. Use descriptive localized
+names and one editor-selected default, without treating “traditional” as an
+authenticity claim.
+
+- Place a labelled **Cooking method** group before the timing/equipment summary.
+  Ordinary links have visible selected/focus states and wrap on narrow screens.
+- Change the method name, timing, equipment, applicable ingredients, instructions,
+  and method notes together. Keep recipe-wide guidance visible.
+- Preserve servings and common ingredient checks on method changes. Remember each
+  option-only check within the page; ingredient IDs, not names, determine identity.
+- Keep a complete readable SSR selection and normal GET links when enhancement is
+  unavailable. With the small module ready, switch locally without server requests.
+- Use the method query parameter for reloads and language links. Invalid or retired
+  choices show the default and an explanation, without exposing draft availability.
+- Keep keyboard focus on the activated link, announce a concise update, and remove
+  inactive method panels from the visible and accessibility reading order.
+
+Do not show another method's times, instructions, or equipment while switching.
+No animation, new cooking mode, or selection persistence across visits is needed.
 
 ## 8. Portion scaling
 
@@ -405,6 +434,7 @@ Account synchronization is outside the initial scope.
 Provide a print-friendly version containing:
 
 - Recipe title.
+- Selected cooking method and its timings (planned cooking-options extension).
 - Selected yield.
 - Ingredient quantities matching that yield.
 - Equipment.
@@ -420,6 +450,12 @@ Exclude:
 - Decorative sections that do not help cooking.
 
 Printing must not silently revert scaled quantities to the original yield.
+
+For cooking options, print only the selected method's equipment, applicable
+ingredients, instructions, and common/method guidance. Keep the method name and
+method URL in the output; exclude the selector and all inactive method panels.
+Printing immediately after quantity input or method selection uses the current
+DOM. Saved-draft warnings remain visible in print.
 
 ## 11. Accessibility and interaction
 
@@ -491,6 +527,7 @@ Include:
 
 - Overview.
 - Ingredients.
+- Cooking options (planned extension).
 - Instructions.
 - Translations.
 - Media.
@@ -508,6 +545,10 @@ Edit:
 - Preparation, cooking, waiting, and total times.
 - Equipment.
 
+When cooking options are implemented, timing and equipment move from this current
+single-method overview into each option. Title, description, shared yield and
+scaling constraints, and recipe-wide guidance remain common.
+
 ### 12.5 Ingredient editor
 
 Support:
@@ -521,6 +562,11 @@ Support:
 - Scaling rule.
 - Row ordering.
 
+The cooking-options extension labels each line **All methods** or its owning method.
+Different method quantities are separate lines, not hidden overrides of a common
+amount. Let the editor inspect each method's effective list and omit empty groups
+in the reader. Explicitly resolve ingredient references when removing an option.
+
 Provide keyboard-accessible alternatives to drag-and-drop reordering.
 
 ### 12.6 Instruction editor
@@ -533,6 +579,10 @@ Support:
 - Translated instructions.
 - Validation feedback.
 
+For cooking options, edit the selected method's complete ordered sequence, including
+common preparation and finishing steps where needed. Do not mix mutually exclusive
+directions into one numbered list or infer an alternative from another method.
+
 ### 12.7 Translation editor
 
 Make missing and outdated translations visible.
@@ -540,6 +590,11 @@ Make missing and outdated translations visible.
 Associate translations with the recipe revision they represent.
 
 Shared quantities and recipe identity must not be duplicated independently for each language.
+
+With cooking options, show completeness per included method within the locale.
+A locale requires all included methods to be complete and reviewed as one saved
+revision. Do not silently show fewer methods in one language or fill missing text
+from another language.
 
 ### 12.8 Primary actions
 
@@ -565,6 +620,7 @@ Preview should use the public recipe presentation.
 It should support:
 
 - Portion scaling.
+- Cooking option selection, including labelled excluded/incomplete draft options once implemented.
 - Language selection where available.
 - Clear identification as a draft preview.
 
@@ -580,6 +636,23 @@ Publishing must explicitly identify:
 - Language or translations being published.
 - Missing required information.
 - Any unresolved publication blockers.
+
+The planned option extension also identifies the included method set and default,
+unfinished excluded work, and any previously public methods being removed. Method
+and language removal require explicit acknowledgment before publishing the saved
+version. Save and preview continue to leave published content untouched.
+
+### 12.11 Cooking option editor
+
+Planned controls: add/copy, name, reorder, remove, choose default, and include in the
+next publication. New draft options start excluded. Each has its own timing,
+localized equipment text, instructions, notes, and source references. Copying creates
+new option/step IDs; it does not imply cooking validation. At least one included
+option and an included default are required to publish.
+
+Offer keyboard buttons for ordering and clear field errors naming method and locale.
+Keep the current explicit save, unsaved-change feedback, stale-edit handling,
+saved-preview boundary, and server connection-loss guidance.
 
 ## 13. Initial reusable components
 

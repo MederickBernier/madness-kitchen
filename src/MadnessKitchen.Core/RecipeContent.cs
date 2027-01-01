@@ -7,11 +7,25 @@ public enum ScalingRule { Proportional, Fixed, TextOnly }
 
 public sealed class RecipeContent
 {
+    public int ContentFormatVersion { get; set; } = 1;
+    public Guid? DefaultCookingOptionId { get; set; }
+    public List<CookingOption> CookingOptions { get; set; } = [];
+    public List<IngredientGroup> IngredientGroupsFor(Guid optionId)
+    {
+        if (ContentFormatVersion != 2 || !CookingOptions.Any(o => o.Id == optionId))
+            throw new ArgumentOutOfRangeException(nameof(optionId), "Select an option belonging to this cooking-option snapshot.");
+        return Groups.Select(g => new IngredientGroup
+        {
+            Id = g.Id,
+            Lines = g.Lines.Where(i => i.CookingOptionId == null || i.CookingOptionId == optionId).ToList()
+        }).Where(g => g.Lines.Count > 0).ToList();
+    }
     public decimal? BaseYield { get; set; }
     public string YieldUnit { get; set; } = "servings";
     public bool ScalingEnabled { get; set; } = true;
     public decimal? MinimumYield { get; set; }
     public decimal? MaximumYield { get; set; }
+    // Version 1's flat fields remain for the current editor. Version 2 writes only option-owned values.
     public int? PreparationMinutes { get; set; }
     public int? CookingMinutes { get; set; }
     public int? WaitingMinutes { get; set; }
@@ -30,10 +44,33 @@ public sealed class RecipeContent
         ["en"] = new(),
         ["fr-CA"] = new()
     };
-    public RecipeContent Copy() => FromJson(ToJson());
-    public string ToJson() => JsonSerializer.Serialize(this);
-    public static RecipeContent FromJson(string json) => JsonSerializer.Deserialize<RecipeContent>(json)!;
-    public string SharedFingerprint() => JsonSerializer.Serialize(new
+    public RecipeContent Copy() => RecipeSnapshot.Read(ToJson());
+    public string ToJson() => RecipeSnapshot.Write(this);
+    // The current single-method application must not silently read a newer snapshot.
+    public static RecipeContent FromJson(string json)
+    {
+        var content = RecipeSnapshot.Read(json);
+        if (content.ContentFormatVersion != 1)
+            throw new NotSupportedException("Cooking-option snapshots require the cooking-option workflow.");
+        return content;
+    }
+    public string SharedFingerprint() => ContentFormatVersion == 2 ? JsonSerializer.Serialize(new
+    {
+        ContentFormatVersion,
+        BaseYield,
+        YieldUnit,
+        ScalingEnabled,
+        MinimumYield,
+        MaximumYield,
+        Cuisine,
+        DishType,
+        Source,
+        Blockers,
+        Illustrative,
+        DefaultCookingOptionId,
+        CookingOptions,
+        Groups
+    }) : JsonSerializer.Serialize(new
     {
         BaseYield,
         YieldUnit,
@@ -57,13 +94,15 @@ public sealed class RecipeContent
 
 public sealed class IngredientGroup
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    [System.Text.Json.Serialization.JsonRequired] public Guid Id { get; set; } = Guid.NewGuid();
     public List<Ingredient> Lines { get; set; } = [];
 }
 
 public sealed class Ingredient
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Guid? CookingOptionId { get; set; }
+    [System.Text.Json.Serialization.JsonRequired] public Guid Id { get; set; } = Guid.NewGuid();
     public QuantityKind Kind { get; set; }
     public decimal? Lower { get; set; }
     public decimal? Upper { get; set; }
@@ -81,6 +120,7 @@ public sealed class IngredientText
 
 public sealed class RecipeTranslation
 {
+    public Dictionary<Guid, CookingOptionTranslation> CookingOptions { get; set; } = [];
     public string Title { get; set; } = "";
     public string Slug { get; set; } = "";
     public string Description { get; set; } = "";
@@ -100,7 +140,14 @@ public sealed class RecipeTranslation
             GroupNames.TryAdd(group.Id, "");
             foreach (var line in group.Lines) Ingredients.TryAdd(line.Id, new());
         }
-        foreach (var step in content.Steps) Instructions.TryAdd(step, "");
+        if (content.ContentFormatVersion == 1)
+            foreach (var step in content.Steps) Instructions.TryAdd(step, "");
+        else
+            foreach (var option in content.CookingOptions)
+            {
+                if (!CookingOptions.TryGetValue(option.Id, out var text)) CookingOptions[option.Id] = text = new();
+                foreach (var step in option.Steps) text.Instructions.TryAdd(step, "");
+            }
     }
 }
 
@@ -120,6 +167,8 @@ public static class RecipeProjection
 {
     public static PublicRecipe Create(Guid id, int number, RecipeContent content, string locale, IEnumerable<string> locales)
     {
+        if (content.ContentFormatVersion != 1)
+            throw new NotSupportedException("Cooking-option snapshots require cooking-option public/preview projections.");
         var text = content.Translations[locale];
         return new(id, number, locale, text.Title, text.Description, text.Adaptation,
             content.Cuisine, content.DishType, content.Method, content.PreparationMinutes,

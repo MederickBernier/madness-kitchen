@@ -308,6 +308,9 @@ Retain original titles and source references before renaming, merging, or reorga
 - Translation produces another language version of the same recipe.
 - Materially identical preparations should share a canonical recipe.
 - Meaningful protein or method adaptations may become named variants or separate recipes.
+- Sous vide and traditional alternatives for the same dish can be cooking options
+  within one recipe under ADR-0006; different instructions alone do not force
+  separate identities. See [the planned cooking-options format](cooking-options.md).
 - Similar names alone do not establish duplication.
 
 ### 4.3 Review likely overlaps
@@ -391,6 +394,22 @@ Recipe content revisions and format revisions are separate.
 | Blockers | Record missing information and unresolved problems |
 | Cooking validation | Record testing of the relevant version |
 | Reviewer and review date | Record editorial review |
+
+### 5.4 Cooking options (planned format extension)
+
+Keep one canonical recipe identity. Record common ingredients and explicit
+method-specific ingredient quantities/applicability. For each cooking option,
+provide its localized name, complete ordered instructions, preparation/cooking/
+waiting/total elapsed timing, equipment including finishing, relevant method notes,
+and sources. Base yield and decimal scaling rules are shared.
+
+Distinguish alternative paths from combined techniques within a single path.
+Record the actual method/revision for any cooking-test evidence. Missing alternative
+directions, temperatures, durations, or equipment are editorial gaps to resolve,
+not permission to derive them from another method or machine-translate source text.
+Use [cooking-options.md](cooking-options.md) for inclusion, localization, and
+publication rules. This extends the target format; source recipes are not being
+rewritten or imported in this documentation task.
 
 ## 6. Editorial and cooking statuses
 

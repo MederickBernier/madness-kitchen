@@ -4,6 +4,12 @@ ASP.NET Core/Blazor recipe website with PostgreSQL, structured quantities, EN/FR
 
 The initial application is for local review. The included recipes are illustrative and explicitly not cooking-tested. No source collection was imported. See [implementation decisions and limitations](docs/implementation-milestone.md).
 
+The [cooking-options design](docs/cooking-options.md) specifies sous vide and
+traditional methods within one recipe, including method-specific ingredients,
+instructions, timing, equipment, and printing. The [Core model and legacy reader](docs/cooking-option-model-validation.md)
+are implemented and validated. The website still uses its existing single-method
+workflow; option-aware server operations, projections, editor, and selector are next.
+
 ## Run locally (PowerShell)
 
 Install .NET SDK **10.0.405** and Docker Desktop with the Linux engine running. Commands below run from the repository root. Ports **54329** (database) and **5150** (app) are loopback-only.

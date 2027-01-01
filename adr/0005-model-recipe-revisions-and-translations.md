@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-20
+- Extended: 2027-01-01 by [ADR-0006](0006-cooking-options-within-one-recipe.md), at the maintainer's explicit request
 - Scope: Recipe identity, content revisions, and multilingual publication
 
 ## Context
@@ -49,6 +50,12 @@ The Recipe ID remains stable across:
 
 A materially different preparation may receive a separate Recipe ID.
 
+Alternative cooking methods for the same dish can instead be options in one
+recipe revision, including method-specific ingredient differences. Method changes
+alone do not require a new identity. This extension is recorded in ADR-0006;
+its Core model/legacy reader is implemented, while option-aware application workflow
+and UI integration remain pending.
+
 Translation alone does not create a new recipe.
 
 ## Revision boundary
@@ -63,6 +70,10 @@ A revision contains a coherent snapshot of:
 - Localized content.
 - Media references.
 - Source references.
+
+The planned cooking-options extension keeps the complete option set inside this
+same revision boundary. It does not add publication pointers per option or permit
+different current revisions by method or locale.
 
 Editorial metadata may be stored separately where it does not alter
 the recipe content snapshot.
