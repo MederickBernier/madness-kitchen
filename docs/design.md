@@ -6,7 +6,7 @@ First-workflow design is implemented with standard Blazor components, custom CSS
 - Scope: Public website and recipe administration
 - Related document: `inventory-and-format.md`
 - Technology direction: ASP.NET Core, Blazor, Entity Framework Core, PostgreSQL
-- Cooking options: [Core and server projections implemented](cooking-option-operations-validation.md); option editor/local reader selector pending
+- Cooking options: [Editor and local reader selector implemented](cooking-option-ui-validation.md)
 
 ## 1. Purpose
 
@@ -238,7 +238,7 @@ Allow someone to cook successfully from the page on a phone or desktop.
 
 1. Dish name and descriptive translation.
 2. Short introduction and relevant adaptation note.
-3. Cooking method selection and its quick facts (selection is the planned extension).
+3. Cooking method selection and its quick facts.
 4. Jump-to-recipe and print actions.
 5. Photograph, when available.
 6. Equipment.
@@ -434,7 +434,7 @@ Account synchronization is outside the initial scope.
 Provide a print-friendly version containing:
 
 - Recipe title.
-- Selected cooking method and its timings (planned cooking-options extension).
+- Selected cooking method and its timings.
 - Selected yield.
 - Ingredient quantities matching that yield.
 - Equipment.
@@ -527,7 +527,7 @@ Include:
 
 - Overview.
 - Ingredients.
-- Cooking options (planned extension).
+- Cooking options, including method-owned timing, equipment and instructions.
 - Instructions.
 - Translations.
 - Media.
@@ -545,8 +545,8 @@ Edit:
 - Preparation, cooking, waiting, and total times.
 - Equipment.
 
-When cooking options are implemented, timing and equipment move from this current
-single-method overview into each option. Title, description, shared yield and
+For option-aware recipes, timing and equipment belong to each option. Legacy
+single-method drafts retain their existing fields until explicitly converted. Title, description, shared yield and
 scaling constraints, and recipe-wide guidance remain common.
 
 ### 12.5 Ingredient editor

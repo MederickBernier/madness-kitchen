@@ -1,7 +1,8 @@
 # Cooking-option operations and projection checkpoint
 
 Status: Server operations, safe projections, and SSR query selection implemented.
-The option editor and local switching controls remain the next milestone.
+This historical server checkpoint is followed by the implemented
+[option editor and local reader controls](cooking-option-ui-validation.md).
 
 The maintainer authorized this stage after the [Core model checkpoint](cooking-option-model-validation.md),
 following [the cooking-options specification](cooking-options.md) and ADR-0006.
@@ -126,5 +127,5 @@ publish passed; EF reported no pending model changes. Documentation links/fences
 and whitespace were checked. Tests used the healthy Docker PostgreSQL 17.12 service
 and isolated test schemas; existing development recipes were not modified.
 
-Next bounded step: the option-aware admin editor using the saved publication plan,
-then the visible reader selector and small local switching enhancement.
+The subsequent [editor/reader checkpoint](cooking-option-ui-validation.md) implements
+that UI follow-up and supersedes the read-only format-2 editor described above.

@@ -5,22 +5,27 @@
         <label>URL slug <InputText @bind-Value="Text.Slug" maxlength="100" /><small>Lowercase letters, numbers, and hyphens.</small></label>
         <label class="wide">Short description <textarea @bind="Text.Description" @bind:event="oninput" @bind:after="NotifyChanged" rows="3" ></textarea></label>
         <label>Adaptation <textarea @bind="Text.Adaptation" @bind:event="oninput" @bind:after="NotifyChanged" ></textarea></label>
-        <label>Equipment (one per line) <textarea @bind="Text.Equipment" @bind:event="oninput" @bind:after="NotifyChanged" rows="3" ></textarea></label>
+        @if (Content.ContentFormatVersion == 1) { <label>Equipment (one per line) <textarea @bind="Text.Equipment" @bind:event="oninput" @bind:after="NotifyChanged" rows="3" ></textarea></label> }
         <label>Base yield <InputNumber @bind-Value="Content.BaseYield" /></label>
         <label>Yield unit <InputSelect @bind-Value="Content.YieldUnit">@foreach (var unit in RecipeRules.YieldUnits) { <option>@unit</option> }</InputSelect></label>
+        @if (Content.ContentFormatVersion == 1)
+        {
         <label>Preparation (minutes) <InputNumber @bind-Value="Content.PreparationMinutes" /></label>
         <label>Cooking (minutes) <InputNumber @bind-Value="Content.CookingMinutes" /></label>
         <label>Waiting (minutes, optional) <InputNumber @bind-Value="Content.WaitingMinutes" /></label>
         <label>Total elapsed (minutes) <InputNumber @bind-Value="Content.TotalMinutes" /></label>
+        }
         <label>Cuisine / regional inspiration <InputText @bind-Value="Content.Cuisine" /></label>
         <label>Dish type <InputText @bind-Value="Content.DishType" /></label>
-        <label>Cooking method <InputText @bind-Value="Content.Method" /></label>
+        @if (Content.ContentFormatVersion == 1) { <label>Cooking method <InputText @bind-Value="Content.Method" /></label> }
         <label class="check-label"><InputCheckbox @bind-Value="Content.ScalingEnabled" /> Enable servings adjustment</label>
         <label>Minimum servings (optional) <InputNumber @bind-Value="Content.MinimumYield" /></label>
         <label>Maximum servings (optional) <InputNumber @bind-Value="Content.MaximumYield" /></label>
         <label class="wide">Batch and scaling guidance <textarea @bind="Text.BatchGuidance" @bind:event="oninput" @bind:after="NotifyChanged" ></textarea></label>
     </div>
 </section>
+@if (Content.ContentFormatVersion == 2)
+{ <CookingOptionsEditor Content="Content" Locale="@Locale" Changed="NotifyChanged" /> }
 <section class="panel editor-section">
     <h2>Structured ingredients</h2>
     <p class="muted">Quantities, units, groups, and ordering are shared by both languages. Names and preparation notes are @Locale. Use Text / TextOnly with empty numeric fields for “to taste”.</p>
@@ -39,6 +44,8 @@
                 <div class="ingredient-row-editor" @key="line.Id">
                     <p class="eyebrow">INGREDIENT @(group.Lines.IndexOf(line) + 1)</p>
                     <div class="form-grid compact">
+                        @if (Content.ContentFormatVersion == 2)
+                        { <label>Applies to <InputSelect @bind-Value="line.CookingOptionId"><option value="">All methods</option>@foreach (var option in Content.CookingOptions) { <option value="@option.Id">@OptionName(option)</option> }</InputSelect></label> }
                         <label>Quantity kind <InputSelect @bind-Value="line.Kind">@foreach (var kind in Enum.GetValues<QuantityKind>()) { <option value="@kind">@kind</option> }</InputSelect></label>
                         <label>Scaling <InputSelect @bind-Value="line.Rule">@foreach (var rule in Enum.GetValues<ScalingRule>()) { <option value="@rule">@rule</option> }</InputSelect></label>
                         <label>Quantity / lower <InputNumber @bind-Value="line.Lower" /></label>
@@ -62,6 +69,8 @@
     <button type="button" @onclick="AddGroup">Add ingredient group +</button>
     <p class="muted">Household measures: teaspoon 5 ml, tablespoon 15 ml, cup 250 ml. No automatic unit conversions.</p>
 </section>
+@if (Content.ContentFormatVersion == 1)
+{
 <section class="panel editor-section">
     <h2>Ordered instructions <span class="badge">@Locale</span></h2>
     <p class="muted">Refer to ingredient names instead of fixed quantities in prose, so instructions remain consistent when servings change. Split allocations must be described proportionally. Times and temperatures do not scale.</p>
@@ -78,6 +87,7 @@
     }
     <button type="button" @onclick="AddStep">Add instruction +</button>
 </section>
+}
 <section class="panel editor-section">
     <h2>Notes and editorial record</h2>
     <div class="form-grid">
@@ -95,6 +105,7 @@
     [Parameter, EditorRequired] public RecipeContent Content { get; set; } = default!;
     [Parameter] public string Locale { get; set; } = "en";
     [Parameter] public EventCallback Changed { get; set; }
+    private string OptionName(CookingOption option) => string.IsNullOrWhiteSpace(Text.CookingOptions[option.Id].Name) ? $"Unnamed method {Content.CookingOptions.IndexOf(option) + 1}" : Text.CookingOptions[option.Id].Name;
     private RecipeTranslation Text => Content.Translations[Locale];
     private void EnsureStructure() { foreach (var text in Content.Translations.Values) text.EnsureStructure(Content); }
     protected override void OnParametersSet() => EnsureStructure();

@@ -1,0 +1,31 @@
+@if (Recipe.UsesCookingOptions)
+{
+    <h2 class="selected-method">@(Recipe.SelectedCookingOptionName.Length > 0 ? Recipe.SelectedCookingOptionName : T("Unnamed method", "Méthode sans nom"))</h2>
+    @if (Preview && Recipe.SelectedOptionExcluded) { <p class="notice">@T("This method is excluded from publication.", "Cette méthode est exclue de la publication.")</p> }
+    @if (Preview && Recipe.SelectedOptionIncomplete) { <p class="notice">@T("This saved method or recipe is incomplete. Missing details are not supplied from another method or language.", "Cette méthode enregistrée ou cette recette est incomplète. Les détails manquants ne proviennent pas d’une autre méthode ou langue.")</p> }
+}
+        <dl class="quick-facts">
+            <div><dt>@T("Base yield", "Rendement initial")</dt><dd>@(Recipe.Ingredients.BaseYield > 0 ? QuantityScaling.YieldNumber(Recipe.Ingredients.BaseYield, Recipe.Locale) : T("Not specified", "Non précisé")) @QuantityScaling.Unit(Recipe.Ingredients.YieldUnit, Recipe.Locale)</dd></div>
+            <div><dt>@T("Preparation", "Préparation")</dt><dd>@Duration(Recipe.PreparationMinutes)</dd></div>
+            <div><dt>@T("Cooking", "Cuisson")</dt><dd>@Duration(Recipe.CookingMinutes)</dd></div>
+            @if (Recipe.WaitingMinutes != null) { <div><dt>@T("Waiting", "Attente")</dt><dd>@Duration(Recipe.WaitingMinutes)</dd></div> }
+            <div><dt>@T("Total elapsed", "Temps total")</dt><dd>@Duration(Recipe.TotalMinutes)</dd></div>
+        </dl>
+    <section class="equipment"><h2>@T("Before you begin", "Avant de commencer")</h2><p class="preserve-lines">@(Preview && Recipe.UsesCookingOptions && Recipe.Equipment.Length == 0 ? T("Not specified", "Non précisé") : Recipe.Equipment)</p></section>
+    <div class="recipe-columns">
+        <Ingredients Active="Active" Data="Recipe.Ingredients" Scope="@(Recipe.UsesCookingOptions ? Recipe.SelectedCookingOptionId?.ToString("N") ?? "empty" : "original")" />
+        <section class="instructions"><p class="eyebrow">@T("STEP BY STEP", "ÉTAPE PAR ÉTAPE")</p><h2>@T("Let's cook", "En cuisine")</h2>
+            <ol>@foreach (var step in Recipe.Instructions) { <li><p>@(Preview && Recipe.UsesCookingOptions && step.Length == 0 ? T("Not specified", "Non précisé") : step)</p></li> }</ol>
+            @if (Recipe.CookingOptionNotes.Length > 0) { <section class="recipe-note"><h3>@T("Method notes", "Notes sur la méthode")</h3><p class="preserve-lines">@Recipe.CookingOptionNotes</p></section> }
+            <section class="recipe-note"><h3>@T("Ingredients & allergen checks", "Ingrédients et allergènes")</h3><p class="preserve-lines">@Recipe.AllergenChecks</p></section>
+            @if (Recipe.Storage.Length > 0) { <section class="recipe-note"><h3>@T("Storage & reheating", "Conservation et réchauffage")</h3><p class="preserve-lines">@Recipe.Storage</p></section> }
+            @if (Recipe.Notes.Length > 0) { <section class="recipe-note"><h3>@T("Kitchen notes", "Notes de cuisine")</h3><p class="preserve-lines">@Recipe.Notes</p></section> }
+        </section>
+    </div>
+@code {
+    [Parameter, EditorRequired] public PublicRecipe Recipe { get; set; } = default!;
+    [Parameter] public bool Active { get; set; } = true;
+    [Parameter] public bool Preview { get; set; }
+    private string T(string en, string fr) => Recipe.Locale == "fr-CA" ? fr : en;
+    private string Duration(int? minutes) => minutes is { } value ? $"{value} min" : T("Not specified", "Non précisé");
+}

@@ -266,7 +266,12 @@ public sealed partial class WorkflowTests
         Assert.Contains("19 min", html);
         Assert.Contains("2.5–5 tbsp", System.Net.WebUtility.HtmlDecode(html));
         Assert.Contains($"/fr-CA/recipes/{next.Content.Translations["fr-CA"].Slug}?method={second.Id}", html);
-        Assert.DoesNotContain("Warm the beans", html);
+        Assert.Contains("Warm the beans", html); // Included alternatives are rendered for local switching.
+        Assert.Contains($"data-method-panel=\"{second.Id}\"", html);
+        Assert.Contains($"data-method-link=\"{second.Id}\"", html);
+        Assert.Contains("aria-current=\"true\"", html);
+        var ids = System.Text.RegularExpressions.Regex.Matches(html, " id=\"([^\"]+)\"").Select(m => m.Groups[1].Value).ToArray();
+        Assert.Equal(ids.Length, ids.Distinct().Count());
         Assert.DoesNotContain("EXCLUDED_", html);
         Assert.DoesNotContain("INTERNAL_", html);
         var fallback = await anonymous.GetStringAsync($"/en/recipes/{slug}?method={excluded.Id}");
@@ -286,8 +291,11 @@ public sealed partial class WorkflowTests
         Assert.Contains("EXCLUDED_INGREDIENT_ONLY", html);
         Assert.DoesNotContain("INTERNAL_EDITORIAL_ONLY", html);
         var editor = await signedIn.GetStringAsync($"/admin/recipes/{draft.RecipeId}");
-        Assert.Contains("This saved draft contains cooking options", editor);
-        Assert.DoesNotContain("Structured ingredients", editor);
+        Assert.Contains("Cooking options", editor);
+        Assert.Contains("Structured ingredients", editor);
+        Assert.Contains("Saved publication plan", editor);
+        Assert.Contains("All methods", editor);
+        Assert.DoesNotContain("Enable cooking options for this draft", editor);
         next.Content.Translations["en"].Slug += "-new";
         await operations.SaveDraft(admin, next.RecipeId, next.Version, next.Content);
         next = await Reviewed(await operations.Edit(admin, next.RecipeId), "en", "fr-CA");
@@ -298,6 +306,7 @@ public sealed partial class WorkflowTests
         var emptyId = await operations.Create(admin, cookingOptions: true);
         var empty = await signedIn.GetStringAsync($"/admin/recipes/{emptyId}/preview/en?method=missing");
         Assert.Contains("No cooking method has been saved yet", empty);
+        Assert.DoesNotContain("Adjust servings", empty);
         Assert.DoesNotContain("default available method is shown", empty);
     }
 }

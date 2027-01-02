@@ -4,7 +4,7 @@ Implementation status: the first workflow is implemented. The brief authorizes t
 
 - Status: First workflow implemented; SSR/widget rendering accepted; broader architecture draft
 - Scope: Application boundaries, rendering, persistence, and deployment
-- Cooking options: [Core and server operations/projections implemented](cooking-option-operations-validation.md) under ADR-0006; option editor/local selector pending
+- Cooking options: [Core, server operations and editor/reader implemented](cooking-option-ui-validation.md) under ADR-0006
 - Related documents:
   - `mvp-scope.md`
   - `design.md`
@@ -248,22 +248,23 @@ preview projections; persistence retains versioned JSON revision snapshots.
 
 The Core model/rules, compatibility reader, both-format server operations, publication
 planning/removal confirmation, safe projections, and SSR query selection are
-implemented. The old editor retains format-1 editing and makes format-2 drafts
-read-only pending the option editor. No startup migration rewrites recipe content.
+implemented. New recipes use the option-aware format-2 editor; legacy drafts retain
+format-1 editing until explicitly converted. No startup migration rewrites recipe content.
 
 SSR selects the requested/default method using a validated method query parameter.
 Only included content from the current published revision enters public HTML,
-including data prepared for future inactive panels. The visible selector and bounded
-local enhancement are pending; they will switch already-rendered methods while
-preserving servings/checks and matching print state. Current query GET navigation
+including inactive panels. The visible selector uses ordinary SSR method links,
+enhanced locally to switch already-rendered methods while preserving servings/checks
+and matching print state. Current query GET navigation
 initializes base yield as a normal page load. No WebAssembly runtime,
 public server circuit, new API, or separate deployment is introduced.
 
 The admin editor remains Interactive Server. One revision publishes its included
 option set coherently across eligible locales. Legacy reads become one option in
 the projection; frozen snapshots are not rewritten. Validate compatibility and
-repeat startup measurements when implementing this extension; the recorded 1.6 s
-result applies to the current single-method implementation only.
+see the [editor/reader validation](cooking-option-ui-validation.md): a two-method
+page activated controls in 1.664 s on the documented cold mobile profile. Earlier
+single-method startup measurements remain historical.
 
 ## 6. Application operations
 

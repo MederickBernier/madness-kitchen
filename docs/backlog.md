@@ -1,11 +1,11 @@
 # Requested improvements
 
-These items record product requests, not implemented behavior or automatic
-additions to the current milestone. Schedule each as a bounded task.
+These items record product requests. Each status distinguishes implemented work
+from future additions; schedule unfinished work as a bounded task.
 
 ## REC-001 — Sous vide and traditional cooking options
 
-Status: Core model, legacy compatibility, server operations/projections, and validation implemented; option editor/local selector pending.
+Status: Implemented through the option-aware editor and visible local reader selector; local validation complete.
 
 The maintainer selected documentation first on 2027-01-01 and confirmed shared
 ingredients plus method-specific ingredient/quantity differences. See
@@ -17,7 +17,7 @@ directions, such as a skillet or whichever equipment the preparation calls for.
 Clearly distinguish alternative cooking paths from a method that combines
 techniques, such as sous vide followed by a skillet finish.
 
-When implemented:
+Implemented behavior:
 
 - Show the instructions, equipment, cooking/waiting times, and temperatures
   appropriate to each path, with any ingredient differences made explicit.
@@ -35,6 +35,8 @@ coherent translation/publication, and legacy single-method compatibility.
 legacy conversion, ingredient applicability, completeness/review rules, and tests.
 [The server checkpoint](cooking-option-operations-validation.md) adds safe public/
 authorized preview projections, publication planning/removal confirmation, SSR
-query selection, and public search filtering. Next: the option-aware editor and
-visible reader selector/local enhancement. Existing single-method workflows and
-stored/frozen snapshots remain intact.
+query selection, and public search filtering. The [editor/reader checkpoint](cooking-option-ui-validation.md)
+completes option authoring, saved-plan approval/removal warnings, method selection,
+local servings/checks, native printing and mobile startup validation. Existing
+single-method workflows and stored/frozen snapshots remain intact. Next: bounded
+editorial review of a real two-method recipe before publication.

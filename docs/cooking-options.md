@@ -1,6 +1,6 @@
 # Cooking options within one recipe
 
-- Status: Core model, legacy compatibility, server operations/projections, and SSR query selection implemented; option editor/local selector pending.
+- Status: Core model, legacy compatibility, server operations/projections, option editor and visible local reader selector implemented and validated locally.
 - Authorization: Maintainer's documentation-first task, 2027-01-01.
 - Confirmed scope: Sous vide and traditional options within the same recipe,
   each with appropriate instructions, timing, and equipment. The maintainer also
@@ -10,10 +10,10 @@
 The product direction and model baseline were authorized by the maintainer's
 implementation task. The [model checkpoint](cooking-option-model-validation.md)
 records the implemented format-2 model, explicit legacy reader, rules, and tests.
-The reader/editor interaction rules below remain the next implementation baseline;
-the existing editor retains format 1. The [server checkpoint](cooking-option-operations-validation.md)
-implements both-format operations, safe projections, and SSR method queries; new
-option-editor and local-switching interactions remain pending.
+The reader/editor rules below are implemented. The [server checkpoint](cooking-option-operations-validation.md)
+records both-format operations, safe projections and SSR method queries; the
+[editor/reader checkpoint](cooking-option-ui-validation.md) records option authoring,
+saved-plan approval, local switching, native print and mobile startup validation.
 
 ## Recipe and option boundaries
 
@@ -120,7 +120,7 @@ separate work.
 
 Continue the typed JSON revision snapshot in PostgreSQL `jsonb`; do not add a
 separate publication store or independent option lifecycle. Implemented Core fields
-(Core and server operations implemented; option editor/local selector pending):
+(Core, server operations and editor/reader implemented):
 
 | Location | Data |
 | --- | --- |
@@ -226,22 +226,21 @@ are supplied by this design document.
    A missing format version identifies legacy content; an unknown future version
    must fail explicitly instead of being interpreted as an empty recipe.
 2. Keep legacy frozen snapshots byte-for-byte unchanged. The explicit model adapter
-   converts a copy in memory; the current editor continues saving legacy format 1.
-   Server operations now support explicit format-2 saves, with translation reviews
-   invalidated as required. The old editor presents new-format drafts read-only.
+   converts a copy in memory. The editor retains legacy format 1 until the explicit
+   Enable cooking options action. Saving that conversion invalidates reviews as
+   required. New recipes use format 2 and the option-aware editor.
    No automatic startup data rewrite, database reset, or edit to applied migrations.
    Keep legacy reads supported while such published history is retained.
 3. Implemented server follow-up: option-aware operations, publication plans/removal
    confirmation, safe public/preview projections, index filtering, and concurrency/
    HTTP tests. Merely reading content does not change persisted review state.
-4. Add the option admin editor and local reader selector/enhancement. Saved preview
+4. Implemented UI follow-up: option admin editor and local reader selector/enhancement. Saved preview
    and public SSR method-query selection are already integrated, retaining the
    decimal parity suite and current one-method flow.
-5. Validate a representative, manually authored two-option fixture; review mobile,
-   keyboard, no-JavaScript, disconnected, translation, and print behavior. Re-measure
-   cold startup on the documented Slow 4G / 4× CPU profile against the three-second
-   local goal before committing UI implementation. The current model milestone
-   does not rewrite stored recipe content or introduce the reader/editor selector.
+5. Validated a representative, manually authored two-option fixture; reviewed mobile,
+   keyboard, no-JavaScript, disconnected, translation, and print behavior. Release
+   cold startup measured 1.664 s on the documented Slow 4G / 4× CPU profile, below
+   the three-second local goal. No stored content is automatically rewritten.
 
 ## Acceptance checks for implementation
 
@@ -264,5 +263,5 @@ are supplied by this design document.
 
 Core and PostgreSQL compatibility checks are recorded in the model checkpoint.
 Server operations/projection/HTTP checks are recorded in the server checkpoint.
-Option editor, local selector, native multi-method print review, and mobile UI
-startup remeasurement remain pending.
+Option editor, local selector, native multi-method print review and mobile UI
+startup remeasurement are recorded in the [UI checkpoint](cooking-option-ui-validation.md).

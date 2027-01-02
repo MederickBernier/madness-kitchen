@@ -1,10 +1,11 @@
 # ADR-0006 — Keep cooking options within one recipe revision
 
-- Status: Accepted; Core foundation and server operations/projections implemented, option editor/local selector pending
+- Status: Accepted; Core, server operations/projections and editor/local selector implemented
 - Date: 2027-01-01
 - Scope: Recipe identity, cooking options, ingredients, and revision publication
 - Implementation: [Core model, compatibility reader, and validation checkpoint](../docs/cooking-option-model-validation.md)
 - Server follow-up: [Operations and safe projections](../docs/cooking-option-operations-validation.md)
+- UI follow-up: [Editor, local reader selector and validation](../docs/cooking-option-ui-validation.md)
 
 ## Context and authority
 
@@ -34,7 +35,7 @@ base yield and are translated as part of that revision. Publication, authorizati
 optimistic concurrency, frozen history, and decimal calculation guarantees remain
 in force. Public content must identify the method being read and printed.
 
-## Proposed implementation baseline
+## Implementation baseline
 
 The [cooking-options specification](../docs/cooking-options.md) defines:
 
@@ -54,7 +55,9 @@ The maintainer's subsequent model/compatibility/validation task authorizes the C
 representation and limits. They are implemented with an explicit versioned reader.
 The subsequent server-operations task implements both-format saves/review/publication,
 removal confirmation, safe projections, and SSR query selection while protecting the
-old editor. The option editor/local selector remain follow-ups. No import, translation, or
+old editor. The maintainer’s subsequent editor/reader task authorizes and implements
+option authoring, saved-plan approval, visible SSR links and local switching, with
+mobile, fallback, disconnected and native print validation. No import, translation, or
 fabricated cooking content is authorized by this decision.
 
 ## Alternatives considered

@@ -4,7 +4,7 @@ Implementation status: draft save, translation review, authorized preview, combi
 
 - Status: First workflow accepted and implemented; extended editorial features draft
 - Scope: Draft editing, translation review, preview, publication, and unpublishing
-- Cooking options: [Server workflow/projections implemented](cooking-option-operations-validation.md) under ADR-0006; option editor/local selector pending
+- Cooking options: [Server workflow and editor/reader implemented](cooking-option-ui-validation.md) under ADR-0006
 - Related documents:
   - `inventory-and-format.md`
   - `mvp-scope.md`
@@ -234,7 +234,7 @@ Examples:
 - Instruction added, removed, or reordered.
 - Equipment requirement changed.
 - Yield or timing changed.
-- Cooking option structure, inclusion/default, or ingredient applicability changed (planned extension).
+- Cooking option structure, inclusion/default, or ingredient applicability changed.
 
 For the MVP, conservatively invalidate all translation reviews after a
 shared-content change unless the application has a clear, tested rule
@@ -280,7 +280,7 @@ Requirements:
 - No assumption that an unguessable URL is sufficient protection.
 - Yield adjustment uses draft quantities.
 - Language selection includes available draft translations.
-- Cooking selection includes saved draft options with explicit excluded/incomplete labels (planned extension).
+- Cooking selection includes saved draft options with explicit excluded/incomplete labels.
 
 If the editor has unsaved changes, explain that preview reflects the saved
 version and offer to save first.
@@ -337,7 +337,8 @@ At least one eligible translation is required.
 
 Core rules and option-aware save/review/publication/preview operations are implemented.
 Publication plans identify the exact saved option/locale set and required removal
-acknowledgments. Integrating that plan into the option editor remains pending.
+acknowledgments. The option editor now displays this saved plan and requires the
+method-removal acknowledgment. See the [editor/reader checkpoint](cooking-option-ui-validation.md).
 
 Follow [the cooking-options specification](cooking-options.md). At least one option
 must be included, with an included default. Validate timing, step structure, and
@@ -390,7 +391,7 @@ Before publication, show:
 - Previously available languages that will become unavailable.
 - Relevant warnings.
 
-For the planned extension, also list included methods, the default, excluded draft
+For option-aware content, also list included methods, the default, excluded draft
 work, and previously public methods being removed. Require explicit acknowledgment
 of option removals. Revalidate this exact option/language set and saved version in
 the existing publication transaction; there is no independent method publication.

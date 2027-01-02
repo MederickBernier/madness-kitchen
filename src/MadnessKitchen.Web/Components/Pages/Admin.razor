@@ -26,7 +26,7 @@
     private async Task Create()
     {
         Busy = true;
-        try { var id = await Operations.Create((await Authentication.GetAuthenticationStateAsync()).User); Navigation.NavigateTo($"/admin/recipes/{id}"); }
+        try { var id = await Operations.Create((await Authentication.GetAuthenticationStateAsync()).User, cookingOptions: true); Navigation.NavigateTo($"/admin/recipes/{id}"); }
         catch (Exception ex) when (ex is RecipeProblem or UnauthorizedAccessException) { Error = ex.Message; }
         finally { Busy = false; }
     }

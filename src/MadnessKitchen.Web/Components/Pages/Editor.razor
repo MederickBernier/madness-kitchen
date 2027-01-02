@@ -21,16 +21,16 @@
         <a href="/admin/recipes/@Id/preview/@Locale" target="_blank" rel="noopener">Preview saved @Locale draft ↗</a>
     </div>
     @if (Dirty) { <p class="notice">Preview shows the saved version. Save before reviewing. Your changes are held in this browser session until saving succeeds.</p> }
-    @if (View.Content.ContentFormatVersion == 2)
-    {
-        <p class="notice">This saved draft contains cooking options. Saved preview is available; editing and publishing here will become available with the cooking-option editor.</p>
-    }
-    else
-    {
+    @if (View.Content.ContentFormatVersion == 1)
+    { <div class="notice"><p>This draft uses the original single-method editor. You can explicitly convert it to cooking options; its existing instructions, ingredients and translations are retained. Save and review again before publishing.</p><button type="button" disabled="@(Busy || !RendererInfo.IsInteractive)" @onclick="Upgrade">Enable cooking options for this draft</button></div> }
     <EditForm EditContext="Context" OnValidSubmit="SaveDraft">
         <ValidationSummary />
         <fieldset disabled="@(Busy || !RendererInfo.IsInteractive)" class="editor-fields">
             <ContentEditor @key="Context" Content="View.Content" Locale="@Locale" Changed="MarkDirty" />
+            <details class="panel editor-section"><summary>Translation checks for all included methods · @Locale @(Dirty ? "(unsaved input)" : "(saved)")</summary>
+                <ul>@foreach (var error in RecipeRules.TranslationErrors(View.Content, Locale)) { <li>@error</li> }</ul>
+                <p>Each included method must be complete in this language. Saving and reviewing perform the authoritative server checks.</p>
+            </details>
             <div class="editor-actions panel"><button type="submit" class="primary">@(Busy ? "Working…" : "Save draft")</button><button type="button" @onclick="Reload">Reload saved version</button><span>Saving does not publish.</span></div>
         </fieldset>
     </EditForm>
@@ -38,35 +38,50 @@
         <p class="eyebrow">REVIEW & PUBLISH</p><h2>A deliberate next step.</h2>
         <p>Reviewing and publishing apply to saved revision @View.Number, version <code>@View.Version.ToString()[..8]</code>.</p>
         <p>Reviewed languages to include: <strong>@(View.ReviewedLocales.Length == 0 ? "None yet" : string.Join(", ", View.ReviewedLocales))</strong>. Unreviewed translations will be unavailable. Publication replaces the current recipe in all languages.</p>
+        @if (Plan != null)
+        {
+            <p>@(Dirty ? "Last saved publication plan (save to refresh):" : "Saved publication plan:")</p>
+            <ul>@foreach (var option in Plan.Options) { <li>@PlanName(option) · @(option.Included ? "Included" : "Excluded") @(option.IsDefault ? "· Default" : "")</li> }</ul>
+            @if (Plan.Errors.Length > 0) { <details><summary>Publication checks to resolve (@Plan.Errors.Length)</summary><ul>@foreach (var error in Plan.Errors) { <li>@error</li> }</ul></details> }
+            @if (Plan.RemovedOptions.Count > 0)
+            { <div class="notice"><p>Previously public methods becoming unavailable: <strong>@string.Join(", ", Plan.RemovedOptions.Select(PlanName))</strong>. History is retained.</p><label class="check-label"><input type="checkbox" @bind="ConfirmOptionRemoval" disabled="@(Dirty || Busy)" /> I confirm removal of these methods from the current public recipe.</label></div> }
+        }
         <label class="check-label"><input type="checkbox" @bind="Checklist" disabled="@(Dirty || Busy)" /> I reviewed the saved preview, sources, ingredient/instruction consistency, quantities in prose, timing, safety and allergen checks, any storage guidance, scaling limitations, and truthful cooking-validation statements.</label>
         <button type="button" disabled="@(Dirty || Busy || !Checklist)" @onclick="Review">Mark saved @Locale translation reviewed</button>
         @if (Removed.Length > 0)
         { <div class="notice"><p>These previously public languages will become unavailable: <strong>@string.Join(", ", Removed)</strong>. Historical content will be retained.</p><label class="check-label"><input type="checkbox" @bind="ConfirmRemoval" /> I confirm removal of these languages from the current public recipe.</label></div> }
-        <div class="actions"><button class="primary" type="button" disabled="@(Dirty || Busy || !Checklist || View.ReviewedLocales.Length == 0 || (Removed.Length > 0 && !ConfirmRemoval))" @onclick="Publish">Approve & publish revision @View.Number</button></div>
+        <div class="actions"><button class="primary" type="button" disabled="@(Dirty || Busy || !Checklist || View.ReviewedLocales.Length == 0 || (Removed.Length > 0 && !ConfirmRemoval) || (Plan?.RemovedOptions.Count > 0 && !ConfirmOptionRemoval) || Plan?.Errors.Length > 0)" @onclick="Publish">Approve & publish revision @View.Number</button></div>
         @if (View.PublishedRevisionId != null)
         { <hr /><label class="check-label"><input type="checkbox" @bind="ConfirmUnpublish" /> Remove public access while retaining all revisions.</label><button type="button" disabled="@(Busy || !ConfirmUnpublish || Dirty)" @onclick="Unpublish">Unpublish recipe</button> }
     </section>
-    }
 }
 @code {
     [Parameter] public Guid Id { get; set; }
     private DraftView? View;
     private EditContext? Context;
+    private PublicationPlan? Plan;
     private string Locale = "en";
-    private bool Dirty, Busy, Checklist, ConfirmRemoval, ConfirmUnpublish;
+    private bool Dirty, Busy, Checklist, ConfirmRemoval, ConfirmOptionRemoval, ConfirmUnpublish;
     private string Message = "Saved draft loaded";
     private string[] Errors = [];
-    private string[] Removed => View?.PreviousLocales.Except(View.ReviewedLocales).ToArray() ?? [];
+    private string[] Removed => Plan?.RemovedLocales ?? [];
     protected override async Task OnParametersSetAsync() => await Run(Load);
     private async Task Load()
     {
-        View = await Operations.Edit((await Authentication.GetAuthenticationStateAsync()).User, Id);
-        foreach (var t in View.Content.Translations.Values) t.EnsureStructure(View.Content);
-        Context = new(View.Content);
-        Context.OnFieldChanged += (_, _) => MarkDirty();
-        Dirty = Checklist = ConfirmRemoval = ConfirmUnpublish = false;
+        var actor = (await Authentication.GetAuthenticationStateAsync()).User;
+        var loaded = await Operations.Edit(actor, Id);
+        var plan = await Operations.GetPublicationPlan(actor, Id, loaded.Version);
+        foreach (var t in loaded.Content.Translations.Values) t.EnsureStructure(loaded.Content);
+        View = loaded; Plan = plan;
+        SetContext();
+        Dirty = Checklist = ConfirmRemoval = ConfirmOptionRemoval = ConfirmUnpublish = false;
     }
-    private void MarkDirty() { Dirty = true; Checklist = ConfirmRemoval = false; StateHasChanged(); }
+    private void SetContext()
+    {
+        Context = new(View!.Content);
+        Context.OnFieldChanged += (_, _) => MarkDirty();
+    }
+    private void MarkDirty() { Dirty = true; Checklist = ConfirmRemoval = ConfirmOptionRemoval = false; StateHasChanged(); }
     private async Task Run(Func<Task> operation)
     {
         if (Busy) return;
@@ -81,6 +96,12 @@
         }
         finally { Busy = false; }
     }
+    private string PlanName(PublicationOption option) => option.Names.GetValueOrDefault(Locale) is { Length: > 0 } name ? name : $"Unnamed method ({option.Id.ToString()[..8]})";
+    private void Upgrade()
+    {
+        View = View! with { Content = RecipeSnapshot.ReadCookingOptions(View.Content.ToJson(), Id) };
+        SetContext(); MarkDirty();
+    }
     private Task SaveDraft() => Run(async () =>
     {
         await Operations.SaveDraft((await Authentication.GetAuthenticationStateAsync()).User, Id, View!.Version, View.Content);
@@ -93,7 +114,7 @@
     });
     private Task Publish() => Run(async () =>
     {
-        await Operations.Publish((await Authentication.GetAuthenticationStateAsync()).User, Id, View!.Version, ConfirmRemoval);
+        await Operations.Publish((await Authentication.GetAuthenticationStateAsync()).User, Id, View!.Version, ConfirmRemoval, ConfirmOptionRemoval);
         Dirty = false; Navigation.NavigateTo("/admin", forceLoad: true);
     });
     private Task Unpublish() => Run(async () =>

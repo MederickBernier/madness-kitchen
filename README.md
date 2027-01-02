@@ -8,10 +8,11 @@ The [cooking-options design](docs/cooking-options.md) specifies sous vide and
 traditional methods within one recipe, including method-specific ingredients,
 instructions, timing, equipment, and printing. The [Core model and legacy reader](docs/cooking-option-model-validation.md)
 and [option-aware server operations/projections](docs/cooking-option-operations-validation.md)
-are implemented and validated. Existing recipes/editor keep their single-method
-workflow. New-format saved drafts are previewable but read-only in that editor;
-the option editor and visible local method selector are next. Public/preview SSR
-already accepts `?method=<uuid>` for an available saved method.
+are implemented and validated. The [option-aware editor and visible local selector](docs/cooking-option-ui-validation.md)
+complete the workflow. New recipes use cooking options; existing single-method
+drafts keep their original editor until explicitly converted. Public/preview SSR
+accepts `?method=<uuid>`, enhanced locally to retain servings and checks while
+switching already loaded methods.
 
 ## Run locally (PowerShell)
 
@@ -88,14 +89,21 @@ the original PDF/responsive checks and historical startup comparisons.
 ## Review the workflow
 
 1. Sign in and create a recipe draft.
-2. Enter overview, grouped structured ingredients, and ordered steps. Choose EN or FR-CA text. Save explicitly; incomplete drafts are allowed.
+2. Enter the common overview and base yield. Add cooking options with localized names, timing, equipment and complete ordered steps. Assign each ingredient to All methods or one method; explicitly include complete methods and choose an included default. Choose EN or FR-CA text. Save explicitly; incomplete drafts are allowed. Legacy drafts keep their original editor until you select Enable cooking options.
 3. Open the saved-draft preview. Change servings and check ingredients. Unsaved editor changes are excluded.
 4. Review the saved preview and editorial checklist, then mark at least one complete translation reviewed. Resolve the displayed completeness errors.
-5. Approve and publish the displayed saved revision/version. Omitted previously available languages require explicit confirmation.
-6. Read the public recipe, adjust servings, and print with the selected quantities.
+5. Check the saved publication plan, then approve and publish its revision/version. Removing previously available methods or languages requires explicit confirmation.
+6. Read the public recipe, choose a method, adjust servings, and print that method with the selected quantities.
 7. Start a new revision draft and save edits. The public page stays on the previous frozen revision until publication.
 
 The editor flags unsaved input and stale versions. After a conflict, preserve/copy your input and deliberately reload the saved version. Connection loss can interrupt an unsaved session; only a confirmed save is durable. Administration uses a server connection. Public and preview ingredient calculation executes locally from original decimal values, preserving EN/fr-CA formatting, ranges, fixed quantities, checks, and selected-yield printing. Base ingredients and instructions are present in the initial HTML with controls disabled until the module is ready. Loaded controls keep working if the server stops; offline page loading and selections across visits are not implemented.
+
+See [cooking-option editor/reader validation](docs/cooking-option-ui-validation.md)
+for the completed bilingual option workflow, method-specific printing and local
+switching. A two-method cold mobile sample activated controls in **1.664 seconds**.
+Method selection/checks remain page-local; ordinary method links also work without
+JavaScript. Alternatives must be authored and reviewed, not generated from timing
+or equipment fields.
 
 ## Database changes and stopping
 

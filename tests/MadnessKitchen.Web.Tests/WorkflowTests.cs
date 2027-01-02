@@ -319,7 +319,9 @@ public sealed partial class WorkflowTests : IAsyncLifetime
         Assert.EndsWith("/admin", response.Headers.Location!.ToString());
         var editor = await client.GetAsync($"/admin/recipes/{draft.RecipeId}");
         Assert.Equal(System.Net.HttpStatusCode.OK, editor.StatusCode);
-        Assert.Contains("Structured ingredients", await editor.Content.ReadAsStringAsync());
+        var editorHtml = await editor.Content.ReadAsStringAsync();
+        Assert.Contains("Structured ingredients", editorHtml);
+        Assert.Contains("Enable cooking options for this draft", editorHtml);
         Assert.Contains("no-store", editor.Headers.CacheControl!.ToString());
         var preview = await client.GetAsync($"/admin/recipes/{draft.RecipeId}/preview/en");
         Assert.Equal(System.Net.HttpStatusCode.OK, preview.StatusCode);
@@ -331,6 +333,7 @@ public sealed partial class WorkflowTests : IAsyncLifetime
         var publicHtml = await anonymous.GetStringAsync($"/en/recipes/{draft.Content.Translations["en"].Slug}");
         Assert.Contains("400 g", publicHtml);
         Assert.Contains("Warm the beans", publicHtml);
+        Assert.DoesNotContain("data-method-link", publicHtml);
         Assert.Contains("disabled", publicHtml); // SSR controls wait for the small enhancement module.
         Assert.Contains("data-portion-widget", publicHtml);
         Assert.Contains("portions", publicHtml);

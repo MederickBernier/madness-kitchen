@@ -1,0 +1,93 @@
+<section class="panel editor-section">
+    <h2>Cooking options</h2>
+    <p>Each method needs its own complete instructions, timing and equipment. Ingredients marked All methods apply to every option. New and copied options start excluded from publication.</p>
+    <div class="actions">
+        @foreach (var option in Content.CookingOptions)
+        { <button type="button" aria-pressed="@(SelectedId == option.Id)" @onclick="() => Select(option.Id)">@Name(option)</button> }
+        <button type="button" disabled="@(Content.CookingOptions.Count >= 8)" @onclick="Add">Add cooking option +</button>
+    </div>
+    @if (Selected is { } selected)
+    {
+        var text = Content.Translations[Locale].CookingOptions[selected.Id];
+        <fieldset @key="selected.Id" class="ingredient-group-editor">
+            <legend>@Name(selected) · @Locale</legend>
+            <div class="form-grid">
+                <label>Method name (@Locale) <InputText @bind-Value="text.Name" /></label>
+                <label>Method classification <InputText @bind-Value="selected.Method" /></label>
+                <label class="check-label"><InputCheckbox @bind-Value="selected.IncludeInPublication" /> Include in next publication</label>
+                <label class="check-label"><input type="radio" name="default-method" checked="@(Content.DefaultCookingOptionId == selected.Id)" @onchange="() => SetDefault(selected.Id)" /> Default method</label>
+                <label>Preparation (minutes) <InputNumber @bind-Value="selected.PreparationMinutes" /></label>
+                <label>Cooking (minutes) <InputNumber @bind-Value="selected.CookingMinutes" /></label>
+                <label>Waiting (minutes, optional) <InputNumber @bind-Value="selected.WaitingMinutes" /></label>
+                <label>Total elapsed (minutes) <InputNumber @bind-Value="selected.TotalMinutes" /></label>
+                <label>Equipment (@Locale, one per line) <textarea @bind="text.Equipment" @bind:event="oninput" @bind:after="Notify" rows="3"></textarea></label>
+                <label>Method notes (@Locale) <textarea @bind="text.Notes" @bind:event="oninput" @bind:after="Notify" rows="3"></textarea></label>
+                <label class="wide">Method source references (internal) <textarea @bind="selected.Source" @bind:event="oninput" @bind:after="Notify"></textarea></label>
+            </div>
+            <div class="row-actions">
+                <button type="button" @onclick="() => Move(Content.CookingOptions, selected, -1)">↑ Method</button>
+                <button type="button" @onclick="() => Move(Content.CookingOptions, selected, 1)">↓ Method</button>
+                <button type="button" disabled="@(Content.CookingOptions.Count >= 8)" @onclick="Copy">Copy method and its ingredients</button>
+            </div>
+            <h3>Ordered instructions · @Locale</h3>
+            <p class="muted">Write the complete preparation and finishing sequence. Refer to ingredient names rather than fixed amounts in prose. Times and temperatures do not scale.</p>
+            @foreach (var step in selected.Steps)
+            {
+                <div class="instruction-editor" @key="step">
+                    <label>Step @(selected.Steps.IndexOf(step) + 1) <textarea @bind="text.Instructions[step]" @bind:event="oninput" @bind:after="Notify" rows="3"></textarea></label>
+                    <div class="row-actions">
+                        <button type="button" @onclick="() => Move(selected.Steps, step, -1)">↑ Step</button>
+                        <button type="button" @onclick="() => Move(selected.Steps, step, 1)">↓ Step</button>
+                        <button type="button" @onclick="() => RemoveStep(step)">Remove step</button>
+                    </div>
+                </div>
+            }
+            <button type="button" @onclick="AddStep">Add instruction +</button>
+            <details class="recipe-note">
+                <summary>Effective ingredients for @Name(selected)</summary>
+                @foreach (var group in Content.IngredientGroupsFor(selected.Id))
+                {
+                    <h4>@Content.Translations[Locale].GroupNames.GetValueOrDefault(group.Id)</h4>
+                    <ul>@foreach (var line in group.Lines) { <li>@OriginalQuantity(line) · @Content.Translations[Locale].Ingredients[line.Id].Name · @(line.CookingOptionId == null ? "All methods" : "This method only")</li> }</ul>
+                }
+            </details>
+            <details class="recipe-note">
+                <summary>Remove this method from the draft</summary>
+                <p>Choose what happens to this method's ingredients. Removing the default clears the default selection. Published history is retained.</p>
+                <label>Owned ingredients <select @bind="Removal"><option value="">Choose an action</option><option value="delete">Remove owned ingredients</option><option value="common">Reassign to All methods</option>@foreach (var other in Content.CookingOptions.Where(o => o.Id != selected.Id)) { <option value="@other.Id">Reassign to @Name(other)</option> }</select></label>
+                <button type="button" disabled="@(Removal.Length == 0)" @onclick="Remove">Confirm removal of @Name(selected)</button>
+            </details>
+        </fieldset>
+    }
+</section>
+@code {
+    [Parameter, EditorRequired] public RecipeContent Content { get; set; } = default!;
+    [Parameter] public string Locale { get; set; } = "en";
+    [Parameter] public EventCallback Changed { get; set; }
+    private Guid? SelectedId;
+    private string Removal = "";
+    private CookingOption? Selected => Content.CookingOptions.FirstOrDefault(o => o.Id == SelectedId);
+    private string Name(CookingOption option) => string.IsNullOrWhiteSpace(Content.Translations[Locale].CookingOptions[option.Id].Name) ? $"Unnamed method {Content.CookingOptions.IndexOf(option) + 1}" : Content.Translations[Locale].CookingOptions[option.Id].Name;
+    protected override void OnParametersSet() { if (Selected == null) SelectedId = Content.DefaultCookingOptionId ?? Content.CookingOptions.FirstOrDefault()?.Id; }
+    private void Select(Guid id) { SelectedId = id; Removal = ""; }
+    private string OriginalQuantity(Ingredient line)
+    {
+        if (line.Kind == QuantityKind.Text) return Content.Translations[Locale].Ingredients[line.Id].QuantityText;
+        var amount = line.Lower is { } lower ? QuantityScaling.YieldNumber(lower, Locale) : "Missing quantity";
+        if (line.Kind == QuantityKind.Range) amount += "–" + (line.Upper is { } upper ? QuantityScaling.YieldNumber(upper, Locale) : "Missing upper quantity");
+        return amount + " " + QuantityScaling.Unit(line.Unit, Locale);
+    }
+    private async Task Notify() { foreach (var text in Content.Translations.Values) text.EnsureStructure(Content); await Changed.InvokeAsync(); }
+    private async Task Add() { var option = new CookingOption(); Content.CookingOptions.Add(option); Select(option.Id); await Notify(); }
+    private async Task Copy() { Select(CookingOptionEditing.Copy(Content, SelectedId!.Value).Id); await Notify(); }
+    private async Task Remove() { CookingOptionEditing.Remove(Content, SelectedId!.Value, Removal == "delete", Guid.TryParse(Removal, out var target) ? target : null); SelectedId = null; Removal = ""; await Notify(); }
+    private async Task SetDefault(Guid id) { Content.DefaultCookingOptionId = id; await Notify(); }
+    private async Task AddStep() { Selected!.Steps.Add(Guid.NewGuid()); await Notify(); }
+    private async Task RemoveStep(Guid step) { Selected!.Steps.Remove(step); foreach (var text in Content.Translations.Values) text.CookingOptions[Selected.Id].Instructions.Remove(step); await Notify(); }
+    private async Task Move<T>(List<T> list, T item, int delta)
+    {
+        var index = list.IndexOf(item); var target = index + delta;
+        if (target < 0 || target >= list.Count) return;
+        list.RemoveAt(index); list.Insert(target, item); await Notify();
+    }
+}
